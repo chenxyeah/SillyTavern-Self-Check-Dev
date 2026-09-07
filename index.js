@@ -1,7 +1,7 @@
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.0-beta.22';
+const STSC_VERSION = '0.4.0-beta.23';
 const STSC_LOG_LIMIT = 500;
 const STSC_CHECK_TAG = 'stscdev_self_check';
 const STSC_RESPONSE_TAG = 'stscdev_response';
@@ -35,14 +35,13 @@ const STSC_REMOTE_RELEASE_URLS = Object.freeze([
 const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
-    releasedAt: '2026-08-31',
-    title: '正文与思维链边界修复',
+    releasedAt: '2026-09-07',
+    title: '保留角色卡开场白代码围栏',
     changes: Object.freeze([
-        '单API提示词新增严格输出边界：原有思维链必须先完整闭合，自检和最终正文必须位于思维链标签之外。',
-        '双API普通注入与强力YAML规范同步加入正文边界要求，避免执行规范诱发正文顺序错乱。',
-        '当模型把思维链标签错误地跨过插件自检区并包住正文时，插件会只修复这一处边界，不删除正常思维链。',
-        '运行日志会明确记录“正文误入思维链但已自动分开”，方便判断是已修复的小格式问题还是仍需排查接口。',
-        '若双API正文仍被完整包在思维链中且无法安全自动拆分，日志会明确报警并保留原文，避免误删正文或泄露隐藏推理。',
+        '修复导入角色卡时，开场白首尾三个反引号可能被插件删除的问题。',
+        '没有插件自检标签的AI消息现在会原样保留，不再被解析器改写或保存。',
+        '只有确认整个代码围栏包裹插件协议时，解析副本才会移除外层围栏；正常Markdown代码块不会受影响。',
+        '推荐隐藏正则改为只隐藏完整闭合的自检块，避免结束标签缺失时吞掉后续正文。',
     ]),
 });
 
@@ -2350,17 +2349,33 @@ async function markLatestIssueViewed() {
     await saveLatestResult(latest);
 }
 
+function hasSelfCheckMarker(text) {
+    const source = String(text ?? '');
+    return STSC_CHECK_OPEN_RE.test(source) || /&lt;\s*stscdev_self_check\b/i.test(source);
+}
+
+function hasPluginProtocolMarker(text) {
+    const source = String(text ?? '');
+    return hasSelfCheckMarker(source)
+        || STSC_REVIEW_OPEN_RE.test(source)
+        || /&lt;\s*stscdev_previous_review\b/i.test(source);
+}
+
 function normalizeModelXmlText(text) {
-    let source = String(text ?? '')
-        .replace(/^\s*```(?:xml)?\s*/i, '')
-        .replace(/\s*```\s*$/i, '')
-        .trim();
+    const originalSource = String(text ?? '');
+    let source = originalSource.trim();
+    // 代码围栏可能是模型为整份插件XML额外添加的包装，也可能就是角色卡正文的一部分。
+    // 只有首尾围栏完整存在、且围栏内部确实包含插件协议时，才在“解析副本”中移除它。
+    const outerFence = /^```(?:xml)?[^\S\r\n]*(?:\r?\n)?([\s\S]*?)(?:\r?\n)?```$/i.exec(source);
+    if (outerFence && hasPluginProtocolMarker(outerFence[1])) {
+        source = outerFence[1].trim();
+    }
     let decodedOuterXml = false;
     if (!STSC_CHECK_OPEN_RE.test(source) && /&lt;\s*stscdev_self_check\b/i.test(source)) {
         source = decodeXmlEntities(source).trim();
         decodedOuterXml = true;
     }
-    return { source, decodedOuterXml };
+    return { source, originalSource, decodedOuterXml };
 }
 
 function readItemAttribute(attributes, name) {
@@ -2508,7 +2523,8 @@ function parseModelOutput(text, expectedQuestions = []) {
         formatIssues: [],
         recoveryNotes: [],
         rawCheck: '',
-        body: extractVisibleBody(source),
+        // 未找到自检标签时必须逐字保留原消息，尤其不能删除角色卡开场白的Markdown代码围栏。
+        body: normalized.originalSource,
         items: [],
         answers: [],
         repaired: false,
@@ -2698,9 +2714,13 @@ async function handleMessageReceived(data) {
     if (!message || message.is_user || message.is_system) return;
 
     const run = pendingRun;
+    const rawText = message.mes || '';
+    // 角色卡导入、切换开场白等操作也可能触发 MESSAGE_RECEIVED。
+    // 它们不是插件发起的生成，且不包含自检协议时，不得解析、改写或保存消息。
+    if (!run && !hasSelfCheckMarker(rawText)) return;
+
     const questions = run?.questions || getActiveQuestions();
     const mode = run?.mode || 'single';
-    const rawText = message.mes || '';
     let parsed;
     let latest;
 
