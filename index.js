@@ -1,7 +1,7 @@
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.0-beta.23';
+const STSC_VERSION = '0.4.0-beta.24';
 const STSC_LOG_LIMIT = 500;
 const STSC_CHECK_TAG = 'stscdev_self_check';
 const STSC_RESPONSE_TAG = 'stscdev_response';
@@ -36,12 +36,11 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-09-07',
-    title: '保留角色卡开场白代码围栏',
+    title: '避免更新检查命中旧缓存',
     changes: Object.freeze([
-        '修复导入角色卡时，开场白首尾三个反引号可能被插件删除的问题。',
-        '没有插件自检标签的AI消息现在会原样保留，不再被解析器改写或保存。',
-        '只有确认整个代码围栏包裹插件协议时，解析副本才会移除外层围栏；正常Markdown代码块不会受影响。',
-        '推荐隐藏正则改为只隐藏完整闭合的自检块，避免结束标签缺失时吞掉后续正文。',
+        '修复多个更新地址同时检查时，旧版CDN缓存抢先返回并导致漏报新版本的问题。',
+        '更新检查现在会等待所有可用地址，并以其中最高版本为准。',
+        '保留beta.23的角色卡开场白代码围栏修复。',
     ]),
 });
 
@@ -5512,22 +5511,18 @@ async function fetchRemoteJsonUrl(url) {
     }
 }
 
-function fetchRemoteJsonFromMirrors(urls, label) {
-    return new Promise((resolve, reject) => {
-        const failures = [];
-        let remaining = urls.length;
-        for (const url of urls) {
-            fetchRemoteJsonUrl(url).then(resolve).catch(error => {
-                failures.push(error);
-                remaining -= 1;
-                if (remaining === 0) {
-                    const combined = new Error(`${label}的 ${urls.length} 个网络地址都没有连接成功。`);
-                    combined.causes = failures;
-                    reject(combined);
-                }
-            });
-        }
-    });
+async function fetchRemoteJsonFromMirrors(urls, label) {
+    const results = await Promise.allSettled(urls.map(url => fetchRemoteJsonUrl(url)));
+    const values = results
+        .filter(result => result.status === 'fulfilled')
+        .map(result => result.value);
+    if (values.length) return values;
+
+    const combined = new Error(`${label}的 ${urls.length} 个网络地址都没有连接成功。`);
+    combined.causes = results
+        .filter(result => result.status === 'rejected')
+        .map(result => result.reason);
+    throw combined;
 }
 
 function plainUpdateFailureReason(error) {
@@ -5544,15 +5539,21 @@ function plainUpdateFailureReason(error) {
 }
 
 async function fetchRemoteManifestVersion() {
-    const manifest = await fetchRemoteJsonFromMirrors(STSC_REMOTE_MANIFEST_URLS, '远程版本号');
-    const version = String(manifest?.version || '').trim();
+    const manifests = await fetchRemoteJsonFromMirrors(STSC_REMOTE_MANIFEST_URLS, '远程版本号');
+    const version = manifests
+        .map(manifest => String(manifest?.version || '').trim())
+        .filter(Boolean)
+        .sort((left, right) => compareVersions(right, left))[0] || '';
     if (!version) throw new Error('远程版本文件已经收到，但里面没有版本号。');
     return version;
 }
 
 
 async function fetchRemoteReleaseInfo() {
-    const info = await fetchRemoteJsonFromMirrors(STSC_REMOTE_RELEASE_URLS, '远程更新说明');
+    const infos = await fetchRemoteJsonFromMirrors(STSC_REMOTE_RELEASE_URLS, '远程更新说明');
+    const info = infos
+        .filter(item => String(item?.version || '').trim())
+        .sort((left, right) => compareVersions(right.version, left.version))[0];
     const version = String(info?.version || '').trim();
     if (!version) throw new Error('远程更新说明已经收到，但里面没有版本号。');
     return {
