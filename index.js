@@ -50,12 +50,13 @@ const STSC_REMOTE_RELEASE_URLS = Object.freeze([
 const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
-    releasedAt: '2026-12-09',
-    title: '消息通知恢复与预设兼容',
+    releasedAt: '2026-12-28',
+    title: '布局精简与点按说明（测试版）',
     changes: Object.freeze([
-        '结束后回查本轮实际回复，消息通知迟到时仍可恢复，不再只凭5秒判定API没有输出。',
-        '自检默认改用聊天深度0 / System，旧默认位置迁移一次，保留自定义注入设置。',
-        '自检提示明确兼容预设原有思考顺序，不修改原预设、隐藏正则或模型思考参数。',
+        '同步正式版0.4.21的功能与修复，保留独立DEV设置、输出标签和更新地址。',
+        '统一六个功能页的间距、字号和卡片层级，优先展示操作与本轮结果，优化手机端布局。',
+        '详细解释收进旁边的灰色问号，点击查看，支持键盘与手机；不替换当前操作弹窗或丢失草稿。',
+        '本轮只优化排版，沿用已有配色；正式版不改动，测试验收后再考虑同步。',
     ]),
 });
 
@@ -1188,7 +1189,7 @@ function applyDevSettingsMigration({ restore = false } = {}) {
         saveSettings();
         throw error;
     }
-    // 重复迁入仍保留最初的正式版配置，直到用户恢复它。
+    // 重复复制仍保留最初的测试版备份，直到用户恢复它；正式版始终只读。
     if (!restore && !all[STSC_DEV_MIGRATION_BACKUP]) all[STSC_DEV_MIGRATION_BACKUP] = previous;
     if (restore) delete all[STSC_DEV_MIGRATION_BACKUP];
     editDraft = clone(all[STSC_MODULE]);
@@ -1207,7 +1208,7 @@ function openDevMigrationDialog(restore = false) {
     }
     openDialog(restore ? '恢复复制前的测试版设置' : '复制正式版设置',
         `<div class="stscdev-muted">${restore
-            ? '将用迁入前自动备份的正式版设置替换当前配置。正式版设置和聊天记录保持原样。'
+            ? '将用复制前自动备份的测试版设置恢复当前配置。正式版设置和聊天记录保持原样。'
             : '将用同一酒馆保存的正式版预设、角色绑定、资料库、快捷指令、API配置及界面设置替换当前测试版配置。迁入前会自动备份，之后可恢复。不会修改或关闭正式版。测试生成前，请先手动关闭正式版插件总开关。请在两版生成均已结束后操作。'}</div>`,
         `<button class="menu_button" type="button" data-dialog-action="cancel">取消</button><button class="menu_button" type="button" data-dialog-action="${restore ? 'confirm-restore-dev-migration' : 'confirm-import-dev-settings'}">${restore ? '恢复设置' : '迁入并保存'}</button>`);
 }
@@ -1217,8 +1218,8 @@ function devMigrationSettingsHtml() {
     const hasBackup = Boolean(ctx()?.extensionSettings?.[STSC_DEV_MIGRATION_BACKUP]);
     if (!hasDev && !hasBackup) return '';
     return `<div class="stscdev-section">
-        <div class="stscdev-section-title">正式版设置副本</div>
-        <div class="stscdev-muted">测试版保留独立设置，可手动复制正式版配置用于测试，正式版保持原样。迁入前自动备份，API密钥只保存在酒馆设置中。</div>
+        <div class="stscdev-section-title">正式版设置副本 ${uiHelp("正式版设置副本", `<p>测试版保留独立设置，可手动复制正式版配置用于测试，正式版保持原样。迁入前自动备份，API密钥只保存在酒馆设置中。</p>`)}</div>
+
         <div class="stscdev-toolbar" style="margin-top:9px">
             ${hasDev ? '<button class="menu_button" type="button" data-action="import-dev-settings">复制正式版设置</button>' : ''}
             ${hasBackup ? '<button class="menu_button" type="button" data-action="restore-dev-migration">恢复迁入前的设置</button>' : ''}
@@ -1383,7 +1384,7 @@ function requestUnsavedDecision(action) {
 
 function applyTheme(settings = getUiSettings()) {
     const theme = settings?.appearance?.theme || 'default';
-    $('#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_root, #stscdev_floating_panel').attr('data-stscdev-theme', theme);
+    $('#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_help_dialog, #stscdev_floating_root, #stscdev_floating_panel').attr('data-stscdev-theme', theme);
 }
 
 function applyFloatingAppearance(settings = getUiSettings()) {
@@ -3605,21 +3606,23 @@ function renderStatusTab() {
     $('#stscdev_tab_status').html(`
         <div class="stscdev-section">
             <div class="stscdev-section-title">当前生效内容</div>
-            <div><b>角色：</b>${escapeHtml(summary.entity.name)}</div>
-            <div><b>预设：</b>${escapeHtml(summary.presetText)}</div>
-            <div><b>参考资料：</b>${summary.refs.length ? summary.refs.map(x => escapeHtml(x.name)).join('、') : '无'}</div>
-            <div><b>模式：</b>${escapeHtml(generationModeLabel(settings.mode, true))}</div>
+            <dl class="stscdev-overview-grid">
+                <div><dt>当前角色</dt><dd>${escapeHtml(summary.entity.name)}</dd></div>
+                <div><dt>生成模式</dt><dd>${escapeHtml(generationModeLabel(settings.mode, true))}</dd></div>
+                <div><dt>自检预设</dt><dd>${escapeHtml(summary.presetText)}</dd></div>
+                <div><dt>参考资料</dt><dd>${summary.refs.length ? summary.refs.map(x => escapeHtml(x.name)).join('、') : '无'}</dd></div>
+            </dl>
             <div class="stscdev-section-title" style="margin-top:12px">当前启用的快捷指令</div>
             ${tempPills}
-        </div>
-        <div class="stscdev-section">
-            <div class="stscdev-section-title">本轮实际生效问题（${summary.questions.length}）</div>
-            ${questionList}
         </div>
         <div class="stscdev-section">
             <div class="stscdev-section-title">最新一轮自检</div>
             ${latestHtml}
         </div>
+        <details class="stscdev-section stscdev-disclosure">
+            <summary class="stscdev-section-title">本轮实际生效问题（${summary.questions.length}）</summary>
+            ${questionList}
+        </details>
     `);
 }
 
@@ -3660,14 +3663,14 @@ function renderQuestionCards(preset) {
                 </div>
                 <div class="stscdev-grid-3" style="margin-top:9px">
                     <div class="stscdev-field">
-                        <label>问题类型</label>
+                        <label>问题类型 ${uiHelp('问题类型', '<p>开放问答：让AI自由说明。判断题：要求AI回答是或否，并可补充说明。</p>')}</label>
                         <select class="text_pole" data-question-field="type">
                             <option value="open" ${question.type === 'open' ? 'selected' : ''}>开放问答题</option>
                             <option value="boolean" ${question.type === 'boolean' ? 'selected' : ''}>判断题（是/否）</option>
                         </select>
                     </div>
                     <div class="stscdev-field">
-                        <label>回答程度</label>
+                        <label>回答程度 ${uiHelp('回答程度', '<p>简短、标准、详细控制希望AI回答的篇幅。问题越多、回答越详细，用量和等待通常越多；这不是接口的Token硬上限。</p>')}</label>
                         <select class="text_pole" data-question-field="length">
                             <option value="brief" ${question.length === 'brief' ? 'selected' : ''}>简短</option>
                             <option value="standard" ${question.length === 'standard' ? 'selected' : ''}>标准</option>
@@ -3675,7 +3678,7 @@ function renderQuestionCards(preset) {
                         </select>
                     </div>
                     <div class="stscdev-field">
-                        <label>回答要求</label>
+                        <label>回答要求 ${uiHelp('回答依据', '<p>勾选后要求AI说明判断来自哪些已有剧情或设定。未提供时会标记缺失；不会替AI编造依据。</p>')}</label>
                         <label class="checkbox_label"><input type="checkbox" data-question-field="requireEvidence" ${question.requireEvidence ? 'checked' : ''}> 要求剧情/设定依据</label>
                     </div>
                 </div>
@@ -3794,9 +3797,9 @@ function renderPresetsTab() {
             <div class="stscdev-section-title">自检启用状态</div>
             <div class="stscdev-status-switch-grid">
                 <label class="checkbox_label"><span class="stscdev-signal ${settings.generalEnabled ? 'is-on' : 'is-off'}"></span><input id="stscdev_general_enabled" type="checkbox" ${settings.generalEnabled ? 'checked' : ''}> 通用自检${settings.generalEnabled ? '已启用' : '未启用'}</label>
-                <label class="checkbox_label"><span class="stscdev-signal ${settings.characterEnabled ? 'is-on' : 'is-off'}"></span><input id="stscdev_character_enabled" type="checkbox" ${settings.characterEnabled ? 'checked' : ''}> 角色自检${settings.characterEnabled ? '已启用' : '未启用'}</label>
+                <label class="checkbox_label"><span class="stscdev-signal ${settings.characterEnabled ? 'is-on' : 'is-off'}"></span><input id="stscdev_character_enabled" type="checkbox" ${settings.characterEnabled ? 'checked' : ''}> 角色自检${settings.characterEnabled ? '已启用' : '未启用'} ${uiHelp("角色自检", `<p>通用与角色自检只在这里启用；插件总开关位于“插件设置”。</p>`)}</label>
             </div>
-            <div class="stscdev-muted">通用与角色自检只在这里启用；插件总开关位于“插件设置”。</div>
+
         </div>
         <div class="stscdev-preset-subtabs" role="tablist" aria-label="预设类型">
             <button type="button" class="stscdev-preset-subtab ${kind === 'general' ? 'active' : ''}" data-preset-section="general">通用预设</button>
@@ -3804,8 +3807,8 @@ function renderPresetsTab() {
         </div>
 
         <div class="stscdev-section">
-            <div class="stscdev-section-title">${pageTitle}</div>
-            <div class="stscdev-muted">${kind === 'general' ? '通用预设可在所有角色中持续生效；可以创建多套，但同一时间只选择一套作为当前通用预设。' : '角色预设创建后默认不绑定。打开角色卡聊天页面后，再手动绑定到当前角色。'}</div>
+            <div class="stscdev-section-title">${pageTitle} ${uiHelp("使用说明", `<p>${kind === 'general' ? '通用预设可在所有角色中持续生效；可以创建多套，但同一时间只选择一套作为当前通用预设。' : '角色预设创建后默认不绑定。打开角色卡聊天页面后，再手动绑定到当前角色。'}</p><p>导出文件只包含预设名称、类型和问题设置，不包含角色绑定、聊天记录或自检结果。导入内容会先作为未保存更改加入插件。</p>`)}</div>
+
             <div class="stscdev-preset-controls" style="margin-top:10px">
                 ${presets.length ? `<select id="${selectId}" class="text_pole stscdev-preset-select" aria-label="${pageTitle}，可输入名称搜索">${presetOptions(kind, preset?.id, settings)}</select>` : '<div></div>'}
                 <div class="stscdev-preset-action-toolbar" role="toolbar" aria-label="预设操作">
@@ -3817,7 +3820,7 @@ function renderPresetsTab() {
                 </div>
                 <input id="stscdev_preset_import_file" class="stscdev-file-input" type="file" accept=".json,.stscdev-preset.json,application/json" aria-label="选择要导入的自检预设文件">
             </div>
-            <div class="stscdev-muted" style="margin-top:8px">导出文件只包含预设名称、类型和问题设置，不包含角色绑定、聊天记录或自检结果。导入内容会先作为未保存更改加入插件。</div>
+
             ${presetDetails}
         </div>
 
@@ -3868,7 +3871,7 @@ function renderReferencePlansDialog(id = '') {
     }).join('') || '<div class="stscdev-empty">方案内还没有资料，可用下方加号添加。空方案生效时不发送任何参考资料。</div>';
     openDialog('资料方案', `<div class="stscdev-reference-plans" data-editing-plan-id="${escapeHtml(plan?.id || '')}">
         <div class="stscdev-muted">当前角色：${escapeHtml(character.name)}｜当前实际使用：${escapeHtml(effective?.name || '总资料库原有配置')}（按草稿预览）</div>
-        <div class="stscdev-field"><label for="stscdev_reference_plan_select">正在编辑的资料方案</label>
+        <div class="stscdev-field"><label for="stscdev_reference_plan_select">正在编辑的资料方案 ${uiHelp('资料方案怎么用', '<p>角色绑定优先于默认方案；没有方案时沿用总库原有配置。选择方案只切换编辑，不自动应用。</p><p>方案内开关、排序及自检问答独立于总库的启停和角色范围；内容仍共用原资料，请到总库编辑。</p><p>共享同一方案的角色会共用其勾选配置；需要不同配置请另建方案。移出资料不会删除总库原资料。</p>')}</label>
             <select id="stscdev_reference_plan_select" class="text_pole" ${plan ? '' : 'disabled'}>${options || '<option>暂无方案</option>'}</select></div>
         <div class="stscdev-toolbar"><button class="menu_button" type="button" data-plan-action="new">＋ 创建资料方案</button></div>
         ${plan ? `<div class="stscdev-field"><label for="stscdev_reference_plan_name">方案名称</label>
@@ -3884,8 +3887,7 @@ function renderReferencePlansDialog(id = '') {
             <div class="stscdev-plan-entries">${entries}</div>
             <button class="menu_button" type="button" data-plan-action="add">＋ 添加资料</button>` : '<div class="stscdev-empty">创建方案后，可以组合资料并绑定角色。</div>'}
         <div class="stscdev-toolbar"><button class="menu_button" type="button" data-plan-action="clear-default" ${settings.defaultReferencePlanId ? '' : 'disabled'}>取消默认方案，恢复总库配置</button></div>
-        <div class="stscdev-muted">角色绑定优先于默认方案；没有方案时沿用总库原有配置。选择方案只切换编辑，不自动应用。方案内开关、排序及自检问答独立于总库的启停和角色范围；内容仍共用原资料，请到总库编辑。</div>
-        <div class="stscdev-muted">共享同一方案的角色会共用其勾选配置；需要不同配置请另建方案。所有修改（含绑定）点击“保存全部更改”或管理器顶部“保存更改”后生效，关闭弹窗不会自动保存。</div>
+        <div class="stscdev-muted">修改与绑定需要保存；关闭弹窗不会自动保存。</div>
     </div>`, '<button class="menu_button" type="button" data-dialog-action="cancel">返回资料库</button><button class="menu_button stscdev-primary-button" type="button" data-plan-action="save">保存全部更改</button>');
     referencePlanDialogState = { mode: 'edit', id: plan?.id || '' };
     $('#stscdev_dialog_body').scrollTop(scroll || 0);
@@ -4070,13 +4072,13 @@ function renderReferencesTab() {
                             <div class="stscdev-dialog-error" data-reference-name-error></div>
                         </div>
                         <div class="stscdev-field">
-                            <label>资料类型</label>
+                            <label>资料类型 ${uiHelp("资料类型", `<p>${escapeHtml(referencePositionHint(reference))}</p>`)}</label>
                             <select class="text_pole" data-reference-field="type">
                                 <option value="style" ${reference.type === 'style' ? 'selected' : ''}>文风</option>
                                 <option value="restriction" ${reference.type === 'restriction' ? 'selected' : ''}>限制</option>
                                 <option value="other" ${reference.type === 'other' ? 'selected' : ''}>其他</option>
                             </select>
-                            <div class="stscdev-muted">${escapeHtml(referencePositionHint(reference))}</div>
+
                         </div>
                     </div>
 
@@ -4102,8 +4104,8 @@ function renderReferencesTab() {
                     </div>
 
                     <div class="stscdev-section stscdev-reference-injection-section">
-                        <div class="stscdev-section-title">注入设置</div>
-                        <div class="stscdev-muted">创建时已按“${config.label}”自动选择推荐位置，仍可手动调整。</div>
+                        <div class="stscdev-section-title">注入设置 ${uiHelp("注入设置", `<p>创建时已按“${config.label}”自动选择推荐位置，仍可手动调整。</p>`)}</div>
+
                         <div class="stscdev-grid-3" style="margin-top:9px">
                             <div class="stscdev-field">
                                 <label>注入位置</label>
@@ -4135,9 +4137,9 @@ function renderReferencesTab() {
                         </label>
                         <div class="stscdev-muted">${questionDisabled ? '请先启用这个资料库，才能启用对应的自检问题。' : '启用后，AI 会先看到资料内容，再回答下面的自检问题。'}</div>
                         <div class="stscdev-field" style="margin-top:8px">
-                            <label>自动生成的自检问题（可修改）</label>
+                            <label>自动生成的自检问题（可修改） ${uiHelp("自动生成的自检问题（可修改）", `<p>可使用 {{name}} 代表资料库名称。该问题固定要求提供依据。</p>`)}</label>
                             <textarea class="text_pole" data-reference-field="autoQuestion">${escapeHtml(reference.autoQuestion)}</textarea>
-                            <div class="stscdev-muted">可使用 {{name}} 代表资料库名称。该问题固定要求提供依据。</div>
+
                         </div>
                     </div>
 
@@ -4161,12 +4163,12 @@ function renderReferencesTab() {
 
     $('#stscdev_tab_references').html(`
         <div class="stscdev-section">
-            <div class="stscdev-section-title">参考资料库</div>
+            <div class="stscdev-section-title">参考资料库 ${uiHelp("参考资料库", `<p>像世界书一样保存文风、强制限制或其他长期资料。所有资料默认折叠；只有启用资料库后，才能开启它对应的自检问题。</p><p>使用每条资料右侧的上移／下移调整顺序，关联自检问题会同步排序；点击“保存更改”后生效。不改变通用、角色与资料问题的分组顺序。</p><p>绑定资料方案后，资料启停、顺序与自检问答按方案配置生效；下面总库的启停与角色范围仅在未使用方案时生效，内容编辑仍会同步到所有方案。</p><p>支持导入单个资料库或一次导入整个资料库合集。导入内容默认保持关闭，角色绑定不会随文件导入；请展开检查后再手动启用。</p>`)}</div>
             <div class="stscdev-toolbar"><button class="menu_button" type="button" data-action="open-reference-plans">资料方案</button>
                 <span class="stscdev-muted">当前使用：${escapeHtml(getEffectiveReferencePlan(settings)?.name || '总资料库原有配置')}</span></div>
-            <div class="stscdev-muted">像世界书一样保存文风、强制限制或其他长期资料。所有资料默认折叠；只有启用资料库后，才能开启它对应的自检问题。</div>
-            <div class="stscdev-muted">使用每条资料右侧的上移／下移调整顺序，关联自检问题会同步排序；点击“保存更改”后生效。不改变通用、角色与资料问题的分组顺序。</div>
-            <div class="stscdev-muted">绑定资料方案后，资料启停、顺序与自检问答按方案配置生效；下面总库的启停与角色范围仅在未使用方案时生效，内容编辑仍会同步到所有方案。</div>
+
+
+
             <div class="stscdev-toolbar stscdev-reference-action-toolbar" style="margin-top:9px">
                 <button class="menu_button" type="button" data-reference-group-action="new">新建分组</button>
                 <button class="menu_button stscdev-compact-action" type="button" data-action="open-create-reference" title="新建资料库" aria-label="新建资料库"><i class="fa-solid fa-plus"></i><span class="stscdev-action-label">新建资料库</span></button>
@@ -4175,9 +4177,9 @@ function renderReferencesTab() {
                 <button class="menu_button" type="button" data-action="import-reference-source">从预设／世界书导入</button>
                 <input id="stscdev_reference_import_file" class="stscdev-file-input" type="file" accept=".json,.stscdev-reference.json,.stscdev-references.json,application/json" aria-label="选择要导入的参考资料库文件或合集文件">
             </div>
-            <div class="stscdev-muted" style="margin-top:8px">支持导入单个资料库或一次导入整个资料库合集。导入内容默认保持关闭，角色绑定不会随文件导入；请展开检查后再手动启用。</div>
-            <div class="stscdev-field stscdev-reference-group-filter"><label for="stscdev_reference_group_filter">查看分组</label><select id="stscdev_reference_group_filter" class="text_pole"><option value="*" ${referenceGroupFilter === null ? 'selected' : ''}>全部分组</option>${referenceGroupOptions(referenceGroupFilter, settings)}</select></div>
-            <div class="stscdev-muted">分组仅用于整理，不决定启用状态或发送顺序。条目上移／下移在组内调整；资料方案仍使用自己的顺序。删除分组只把资料移回默认分组。分组修改需点击顶部“保存更改”。</div>
+
+            <div class="stscdev-field stscdev-reference-group-filter"><label for="stscdev_reference_group_filter">查看分组 ${uiHelp("查看分组", `<p>分组仅用于整理，不决定启用状态或发送顺序。条目上移／下移在组内调整；资料方案仍使用自己的顺序。删除分组只把资料移回默认分组。分组修改需点击顶部“保存更改”。</p>`)}</label><select id="stscdev_reference_group_filter" class="text_pole"><option value="*" ${referenceGroupFilter === null ? 'selected' : ''}>全部分组</option>${referenceGroupOptions(referenceGroupFilter, settings)}</select></div>
+
             <div class="stscdev-reference-list">${references}</div>
         </div>
     `);
@@ -4204,8 +4206,8 @@ function renderTemporaryTab() {
                 </div>
                 <div class="stscdev-temp-body stscdev-collapsible-body">
                     <div class="stscdev-field"><label>指令名称</label><input class="text_pole" data-temp-field="name" type="text" value="${escapeHtml(instruction.name)}"></div>
-                    <div class="stscdev-field" style="margin-top:8px"><label>发送给 AI 的指令内容</label><textarea class="text_pole stscdev-textarea" data-temp-field="content">${escapeHtml(instruction.content)}</textarea></div>
-                    <div class="stscdev-muted" style="margin-top:8px">可在本条右侧直接选择关闭、临时一轮或常开，点击顶部“保存更改”后生效。临时一轮在下一次生成开始后自动关闭；常开持续用于之后的生成，不改变已经开始的本轮请求。</div>
+                    <div class="stscdev-field" style="margin-top:8px"><label>发送给 AI 的指令内容 ${uiHelp("发送给 AI 的指令内容", `<p>可在本条右侧直接选择关闭、临时一轮或常开，点击顶部“保存更改”后生效。临时一轮在下一次生成开始后自动关闭；常开持续用于之后的生成，不改变已经开始的本轮请求。</p>`)}</label><textarea class="text_pole stscdev-textarea" data-temp-field="content">${escapeHtml(instruction.content)}</textarea></div>
+
                     <div class="stscdev-card-actions stscdev-collapsible-actions">
                         <button class="menu_button stscdev-small-button stscdev-danger-button stscdev-icon-action" type="button" data-action="delete-temp" title="删除指令" aria-label="删除指令"><i class="fa-solid fa-trash-can"></i><span class="stscdev-action-label">删除指令</span></button>
                     </div>
@@ -4216,14 +4218,34 @@ function renderTemporaryTab() {
 
     $('#stscdev_tab_temporary').html(`
         <div class="stscdev-section">
-            <div class="stscdev-section-title">快捷指令库</div>
-            <div class="stscdev-muted">直接在每条指令右侧选择关闭、临时一轮或常开，无需打开悬浮窗；修改后点击顶部“保存更改”。悬浮窗仍可快捷切换并立即保存状态。点击横条展开编辑内容。</div>
+            <div class="stscdev-section-title">快捷指令库 ${uiHelp("快捷指令库", `<p>直接在每条指令右侧选择关闭、临时一轮或常开，无需打开悬浮窗；修改后点击顶部“保存更改”。悬浮窗仍可快捷切换并立即保存状态。点击横条展开编辑内容。</p>`)}</div>
+
             <div class="stscdev-toolbar" style="margin-top:9px">
                 <button class="menu_button" data-action="add-temp">＋ 新建快捷指令</button>
             </div>
             <div class="stscdev-instruction-list">${instructions}</div>
         </div>
     `);
+}
+
+// Explanations remain next to their controls without occupying the working area.
+// Only escaped, renderer-owned markup goes in these inert templates (never settings or keys).
+function uiHelp(title, bodyHtml) {
+    return `<span class="stscdev-inline-help"><button class="stscdev-help-button" type="button" data-ui-help aria-haspopup="dialog" aria-label="${escapeHtml(title)}：查看说明" title="查看说明">?</button><template data-ui-help-content><h3>${escapeHtml(title)}</h3>${bodyHtml}</template></span>`;
+}
+
+function openUiHelp(button) {
+    const template = button.nextElementSibling;
+    const dialog = document.getElementById('stscdev_help_dialog');
+    if (!template?.content || !dialog || dialog.open) return;
+    const body = document.getElementById('stscdev_help_body');
+    body.replaceChildren(template.content.cloneNode(true));
+    // Retain existing theme choice; do not add a new palette or alter saved appearance.
+    const style = getComputedStyle(button);
+    for (const token of ['panel', 'text', 'border', 'muted-text', 'input', 'accent']) {
+        dialog.style.setProperty(`--stscdev-${token}`, style.getPropertyValue(`--stscdev-${token}`));
+    }
+    dialog.showModal();
 }
 
 function renderSettingsTab() {
@@ -4235,41 +4257,14 @@ function renderSettingsTab() {
     const modelOptions = dualApiModelOptionsHtml(dual);
     const apiTest = dualApiConnectionTestResult?.signature === apiTestSignature(dual) ? dualApiConnectionTestResult : null;
     $('#stscdev_tab_settings').html(`
-        ${devMigrationSettingsHtml()}
-        <div class="stscdev-section">
-            <div class="stscdev-section-title">更新提示</div>
-            <label class="checkbox_label"><input id="stscdev_update_notices_enabled" type="checkbox" ${settings.updateNotice?.enabled !== false ? 'checked' : ''}> 开启更新提示</label>
-            <div class="stscdev-muted">开启：每个新版本主动弹窗提示一次；未更新前，魔法棒入口和左上角版本号持续显示红点。</div>
-            <div class="stscdev-muted">关闭：不主动弹窗；两个入口各提示一次，点击对应入口后该红点消失，刷新也不再提示同一版本。下个新版本重新提示。</div>
-            <div class="stscdev-muted">保存更改后生效。关闭提醒不会关闭更新检查，仍可点击版本号手动查看和更新。</div>
-        </div>
-        <div class="stscdev-section">
-            <div class="stscdev-section-title">运行状态</div>
-            <div class="stscdev-status-lights">
-                <span><i class="stscdev-signal ${settings.enabled ? 'is-on' : 'is-off'}"></i>插件${settings.enabled ? '已启用' : '未启用'}</span>
-                <span><i class="stscdev-signal ${settings.generalEnabled ? 'is-on' : 'is-off'}"></i>通用自检${settings.generalEnabled ? '已启用' : '未启用'}</span>
-                <span><i class="stscdev-signal ${settings.characterEnabled ? 'is-on' : 'is-off'}"></i>角色自检${settings.characterEnabled ? '已启用' : '未启用'}</span>
-                <span><i class="stscdev-signal ${settings.mode === 'dual_api' ? 'is-on' : 'is-na'}"></i>${settings.mode === 'dual_api' ? '双API模式' : '单API模式'}</span>
-                <span id="stscdev_api_test_status"><i class="stscdev-signal ${apiTest ? (apiTest.ok ? 'is-on' : 'is-off') : 'is-na'}"></i>${apiTest ? (apiTest.ok ? '自检API已通过连接测试' : '自检API连接测试失败') : '自检API尚未测试'}</span>
-                <span><i class="stscdev-signal ${settings.mode === 'dual_api' ? (dual.transformFormat ? 'is-on' : 'is-off') : 'is-na'}"></i>强力规范转化</span>
-                <span><i class="stscdev-signal ${settings.mode === 'dual_api' ? (dual.previousReview ? 'is-on' : 'is-off') : 'is-na'}"></i>上一轮复盘</span>
-            </div>
-        </div>
+
+
+
         <div class="stscdev-section">
             <div class="stscdev-section-title">运行方式</div>
             <label class="checkbox_label"><input id="stscdev_setting_enabled" type="checkbox" ${settings.enabled ? 'checked' : ''}> 启用插件</label>
             <div style="margin-top:10px">
-                <div class="stscdev-field"><label>生成模式</label><select id="stscdev_setting_mode" class="text_pole">
-                    <option value="single" ${settings.mode === 'single' ? 'selected' : ''}>单API调用：自检与正文一次生成（现有模式）</option>
-                    <option value="dual_api" ${settings.mode === 'dual_api' ? 'selected' : ''}>双API调用：插件API自检，酒馆主API写正文</option>
-                </select>
-                <div class="stscdev-mode-help">
-                    ${settings.mode === 'single' ? '当前模式不变：由酒馆主API在同一次回复中完成自检和正文。' : ''}
-                    ${settings.mode === 'dual_api' ? '插件API只负责回答自检；结果会在下一阶段交给酒馆主API生成正文。' : ''}
-                </div></div>
-            </div>
-            <div class="stscdev-dual-branch-card" style="margin-top:12px">
-                <div class="stscdev-dual-branch-grid">
+                <div class="stscdev-field"><label>生成模式 ${uiHelp('单API与双API怎么选', `<div class="stscdev-dual-branch-grid">
                     <div class="stscdev-dual-branch ${settings.mode === 'single' ? 'is-active' : ''}">
                         <b>单API调用（默认）</b>
                         <span><b>优点：</b>速度快、省额度，同一模型连续完成自检和正文，角色与文风通常更自然。</span>
@@ -4280,19 +4275,35 @@ function renderSettingsTab() {
                         <span><b>优点：</b>自检与正文分工，复杂规则、关系阶段和固定格式通常更稳定，也更方便查看与排查。</span>
                         <span><b>不足：</b>会增加一次调用与等待；自检模型判断错误时，也可能把错误规则传给正文模型。</span>
                     </div>
-                </div>
-                <div class="stscdev-muted" style="margin-top:8px">日常聊天或更重视自然演绎时可用单API；规则较多、经常漏格式或关系跳级时可用双API。</div>
+                </div><p>单API一次生成；双API会增加一次自检调用与等待。按需要选择，不必同时使用。</p>`)}</label><select id="stscdev_setting_mode" class="text_pole">
+                    <option value="single" ${settings.mode === 'single' ? 'selected' : ''}>单API · 一次生成</option>
+                    <option value="dual_api" ${settings.mode === 'dual_api' ? 'selected' : ''}>双API · 独立自检</option>
+                </select>
+                <div class="stscdev-mode-help">${settings.mode === 'single' ? '自检与正文一次生成' : '先由副API自检，再由主API写正文'}</div></div>
             </div>
+
         </div>
 
+        <details class="stscdev-section stscdev-disclosure stscdev-runtime-details">
+            <summary class="stscdev-section-title">运行状态</summary>
+            <div class="stscdev-status-lights">
+                <span><i class="stscdev-signal ${settings.enabled ? 'is-on' : 'is-off'}"></i>插件${settings.enabled ? '已启用' : '未启用'}</span>
+                <span><i class="stscdev-signal ${settings.generalEnabled ? 'is-on' : 'is-off'}"></i>通用自检${settings.generalEnabled ? '已启用' : '未启用'}</span>
+                <span><i class="stscdev-signal ${settings.characterEnabled ? 'is-on' : 'is-off'}"></i>角色自检${settings.characterEnabled ? '已启用' : '未启用'}</span>
+                <span><i class="stscdev-signal ${settings.mode === 'dual_api' ? 'is-on' : 'is-na'}"></i>${settings.mode === 'dual_api' ? '双API模式' : '单API模式'}</span>
+                <span id="stscdev_api_test_status"><i class="stscdev-signal ${apiTest ? (apiTest.ok ? 'is-on' : 'is-off') : 'is-na'}"></i>${apiTest ? (apiTest.ok ? '自检API已通过连接测试' : '自检API连接测试失败') : '自检API尚未测试'}</span>
+                <span><i class="stscdev-signal ${settings.mode === 'dual_api' ? (dual.transformFormat ? 'is-on' : 'is-off') : 'is-na'}"></i>强力规范转化</span>
+                <span><i class="stscdev-signal ${settings.mode === 'dual_api' ? (dual.previousReview ? 'is-on' : 'is-off') : 'is-na'}"></i>上一轮复盘</span>
+            </div>
+        </details>
         <div id="stscdev_dual_api_section" class="stscdev-section stscdev-dual-api-section ${dualVisible ? '' : 'stscdev-hidden'}">
             <div class="stscdev-section-title stscdev-section-title-row">
-                <span>双API调用设置</span>
+                <span>双API调用设置 ${uiHelp('双API调用流程', `<div class="stscdev-dev-notice">
+                双API核心流程已启用：每次生成会先消耗一次自检API调用，再把自检结果临时交给酒馆主API生成正文。可选择开启上一轮复盘和强力规范。
+            </div>`)}</span>
                 <span class="stscdev-dev-pill">独立自检</span>
             </div>
-            <div class="stscdev-dev-notice">
-                双API核心流程已启用：每次生成会先消耗一次自检API调用，再把自检结果临时交给酒馆主API生成正文。可选择开启上一轮复盘和强力规范。
-            </div>
+
 
             <div class="stscdev-dual-branch-card stscdev-api-profiles" style="margin-top:12px">
                 <div class="stscdev-section-title">保存的API配置</div>
@@ -4305,7 +4316,7 @@ function renderSettingsTab() {
                         </select>
                     </div>
                     <div class="stscdev-field">
-                        <label for="stscdev_api_profile_name">配置名称</label>
+                        <label for="stscdev_api_profile_name">配置名称 ${uiHelp("配置名称", `<p>每套配置保存接口、Key、模型和请求参数。修改或切换时记住当前配置；点击顶部“保存更改”后长期保留，放弃更改则恢复原配置。密钥仅保存在酒馆设置中。</p>`)}</label>
                         <input id="stscdev_api_profile_name" class="text_pole" type="text" maxlength="80" autocomplete="off" placeholder="例如：日常自检、备用接口" value="${escapeHtml(activeProfile?.name || '')}">
                     </div>
                 </div>
@@ -4314,25 +4325,25 @@ function renderSettingsTab() {
                     <button class="menu_button" type="button" data-action="rename-api-profile" ${!activeProfile ? 'disabled' : ''}>重命名</button>
                     <button class="menu_button stscdev-danger-button" type="button" data-action="delete-api-profile" ${!activeProfile ? 'disabled' : ''}>删除配置</button>
                 </div>
-                <div class="stscdev-muted">每套配置保存接口、Key、模型和请求参数。修改或切换时记住当前配置；点击顶部“保存更改”后长期保留，放弃更改则恢复原配置。密钥仅保存在酒馆设置中。</div>
+
             </div>
 
             <div class="stscdev-field" style="margin-top:12px">
-                <label for="stscdev_dual_provider">自检 API 供应商</label>
+                <label for="stscdev_dual_provider">自检 API 供应商 ${uiHelp("自检 API 供应商", `<p>${escapeHtml(getProvider(dual).hint)}</p><p>切换供应商会清空当前密钥、模型和可选请求参数，保留附加提示词，保存后生效。不会自动发送连接请求。</p>`)}</label>
                 <select id="stscdev_dual_provider" class="text_pole">
                     ${Object.entries(API_PROVIDERS).map(([id, provider]) => `<option value="${id}" ${providerId(dual.provider) === id ? 'selected' : ''}>${escapeHtml(provider.name)}</option>`).join('')}
                 </select>
-                <div class="stscdev-muted">${escapeHtml(getProvider(dual).hint)}</div>
-                <div class="stscdev-muted">切换供应商会清空当前密钥、模型和可选请求参数，保留附加提示词，保存后生效。不会自动发送连接请求。</div>
+
+
             </div>
             <div class="stscdev-grid-2" style="margin-top:12px">
                 <div class="stscdev-field">
-                    <label>自检API接口地址</label>
+                    <label>自检API接口地址 ${uiHelp("自检API接口地址", `<p>保留供应商给出的完整基础路径，不要统一改成 /v1。不要在地址里包含密钥。</p>`)}</label>
                     <input id="stscdev_dual_endpoint" class="text_pole" type="text" autocomplete="off" placeholder="例如：https://example.com/v1" value="${escapeHtml(dual.endpoint)}">
-                    <div class="stscdev-muted">保留供应商给出的完整基础路径，不要统一改成 /v1。不要在地址里包含密钥。</div>
+
                 </div>
                 <div class="stscdev-field">
-                    <label>自检模型</label>
+                    <label>自检模型 ${uiHelp("自检模型", `<p>支持手动填写；刷新列表不会覆盖已填模型。Plan 的模型请按套餐控制台填写。</p>`)}</label>
                     <input id="stscdev_dual_model_manual" class="text_pole" type="text" autocomplete="off" placeholder="填写控制台中的模型 ID" value="${escapeHtml(dual.model)}">
                     <div class="stscdev-model-row">
                         <select id="stscdev_dual_model" class="text_pole" ${dualApiModels.length && !dualApiModelsLoading ? '' : 'disabled'}>
@@ -4341,23 +4352,23 @@ function renderSettingsTab() {
                         <button id="stscdev_refresh_models" class="menu_button stscdev-small-button" type="button" ${normalizeDualApiBaseUrl(dual.endpoint) && getProvider(dual).models && !dualApiModelsLoading ? '' : 'disabled'}>${dualApiModelsLoading ? '获取中…' : '刷新模型'}</button>
                     </div>
                     <div id="stscdev_dual_model_status" class="stscdev-muted stscdev-model-status ${dualApiModelsError ? 'stscdev-model-status-error' : ''} ${dualApiModels.length && !dualApiModelsError ? 'stscdev-model-status-success' : ''}">${escapeHtml(dualApiModelStatusText(dual))}</div>
-                    <div class="stscdev-muted">支持手动填写；刷新列表不会覆盖已填模型。Plan 的模型请按套餐控制台填写。</div>
+
                 </div>
             </div>
 
             <div class="stscdev-field" style="margin-top:10px">
-                <label>API密钥</label>
+                <label>API密钥 ${uiHelp("API密钥", `<p>密钥保存在当前酒馆的插件设置中，不会写入导出的预设或资料库文件。</p><p>仅发送一句测试文字，不发送附加提示词、角色卡和聊天记录；会产生少量 API 用量。测试使用当前表单参数，不自动保存。</p>`)}</label>
                 <div class="stscdev-secret-row">
                     <input id="stscdev_dual_api_key" class="text_pole" type="password" autocomplete="new-password" placeholder="sk-…" value="${escapeHtml(dual.apiKey)}">
                     <button id="stscdev_toggle_api_key" class="menu_button stscdev-small-button" type="button">显示</button>
                 </div>
-                <div class="stscdev-muted">密钥保存在当前酒馆的插件设置中，不会写入导出的预设或资料库文件。</div>
-                <button id="stscdev_test_api_connection" class="menu_button" type="button" ${dualApiConnectionTestBusy ? 'disabled' : ''}>${dualApiConnectionTestBusy ? '测试中…' : '测试连接'}</button>
-                <div class="stscdev-muted">仅发送一句测试文字，不发送附加提示词、角色卡和聊天记录；会产生少量 API 用量。测试使用当前表单参数，不自动保存。</div>
+
+                <button id="stscdev_test_api_connection" class="menu_button" type="button" ${dualApiConnectionTestBusy ? 'disabled' : ''}>${dualApiConnectionTestBusy ? '测试中…' : '测试连接（少量用量）'}</button>
+
             </div>
 
-            <div class="stscdev-dual-branch-card" style="margin-top:12px">
-                <div class="stscdev-section-title">模型请求参数（可选）</div>
+            <details class="stscdev-dual-branch-card stscdev-advanced-settings">
+                <summary class="stscdev-section-title">模型请求参数（可选）</summary>
                 <div class="stscdev-grid-3">
                     <div class="stscdev-field">
                         <label for="stscdev_dual_temperature">温度 Temperature</label>
@@ -4368,42 +4379,45 @@ function renderSettingsTab() {
                         <input id="stscdev_dual_top_p" class="text_pole" type="number" min="0" max="1" step="any" placeholder="供应商默认" value="${escapeHtml(dual.topP ?? '')}">
                     </div>
                     <div class="stscdev-field">
-                        <label for="stscdev_dual_reasoning_effort">思考强度</label>
+                        <label for="stscdev_dual_reasoning_effort">思考强度 ${uiHelp("思考强度", `<p>留空表示不发送该参数。温度影响随机性，Top P 影响候选范围，通常只调其中一个；它们不等于思考预算。部分 GPT 推理模型和新版 Claude 不接受采样参数，遇到参数错误请先留空。</p><p>${dual.provider === 'gemini'
+                    ? 'Google 官方地址选择思考档位后，生成请求改走 Google 官方 OpenAI 兼容接口；默认档仍走原生接口。第三方原生代理请保留默认，或自行配置其兼容地址。低档不等于关闭思考。'
+                    : reasoningOptions(dual).length
+                        ? '思考档位通过 reasoning_effort 发送；仅支持该字段的模型／中转有效，不支持时请选默认。'
+                        : '此供应商暂不提供思考档位透传，使用供应商默认；不会发送无效档位。'}</p>`)}</label>
                         <select id="stscdev_dual_reasoning_effort" class="text_pole" ${reasoningOptions(dual).length ? '' : 'disabled'}>
                             <option value="">供应商默认</option>
                             ${reasoningOptions(dual).map(value => `<option value="${value}" ${dual.reasoningEffort === value ? 'selected' : ''}>${({ low: '低', medium: '中', high: '高' })[value]}</option>`).join('')}
                         </select>
                     </div>
                 </div>
-                <div class="stscdev-muted">留空表示不发送该参数。温度影响随机性，Top P 影响候选范围，通常只调其中一个；它们不等于思考预算。部分 GPT 推理模型和新版 Claude 不接受采样参数，遇到参数错误请先留空。</div>
-                <div class="stscdev-muted">${dual.provider === 'gemini'
-                    ? 'Google 官方地址选择思考档位后，生成请求改走 Google 官方 OpenAI 兼容接口；默认档仍走原生接口。第三方原生代理请保留默认，或自行配置其兼容地址。低档不等于关闭思考。'
-                    : reasoningOptions(dual).length
-                        ? '思考档位通过 reasoning_effort 发送；仅支持该字段的模型／中转有效，不支持时请选默认。'
-                        : '此供应商暂不提供思考档位透传，使用供应商默认；不会发送无效档位。'}</div>
-                <button id="stscdev_dual_reset_parameters" class="menu_button stscdev-small-button" type="button">恢复默认参数（8192 Token）</button>
-            </div>
 
-            <div class="stscdev-field" style="margin-top:12px">
-                <label for="stscdev_dual_preamble">前置附加提示词（可选）</label>
+
+                <button id="stscdev_dual_reset_parameters" class="menu_button stscdev-small-button" type="button">恢复默认参数（8192 Token）</button>
+            </details>
+
+            <details class="stscdev-dual-branch-card stscdev-advanced-settings">
+                <summary class="stscdev-section-title">附加提示词（可选）</summary>
+            <div class="stscdev-field">
+                <label for="stscdev_dual_preamble">前置附加提示词（可选） ${uiHelp("前置附加提示词（可选）", `<p>默认留空，仅放在副 API 自检系统提示的开头，不直接发送给正文 API。不内置破限词，也不保证解除供应商限制；请勿填写密钥，勿要求改变插件的 XML 输出格式。</p>`)}</label>
                 <textarea id="stscdev_dual_preamble" class="text_pole" rows="5" placeholder="可填写自检模型的补充要求；不需要时留空。">${escapeHtml(dual.preamble || '')}</textarea>
-                <div class="stscdev-muted">默认留空，仅放在副 API 自检系统提示的开头，不直接发送给正文 API。不内置破限词，也不保证解除供应商限制；请勿填写密钥，勿要求改变插件的 XML 输出格式。</div>
+
             </div>
+            </details>
 
             <div class="stscdev-grid-3" style="margin-top:10px">
                 <div class="stscdev-field">
-                    <label for="stscdev_dual_max_tokens">自检最大回复长度</label>
+                    <label for="stscdev_dual_max_tokens">自检最大回复长度 ${uiHelp("自检最大回复长度", `<p>单位：Token，默认8192。思考模型可能把思考与最终回答合计在内；提高上限可能增加用量。已有自定义值保留。</p>`)}</label>
                     <input id="stscdev_dual_max_tokens" class="text_pole" type="number" min="256" max="12000" step="128" value="${Math.round(dual.maxTokens)}">
-                    <div class="stscdev-muted">单位：Token，默认8192。思考模型可能把思考与最终回答合计在内；提高上限可能增加用量。已有自定义值保留。</div>
+
                 </div>
                 <div class="stscdev-field">
-                    <label>自检API读取聊天范围</label>
+                    <label>自检API读取聊天范围 ${uiHelp("自检API读取聊天范围", `<p>“一轮”指一组用户消息与AI回复；当前用户刚发送的消息会额外加入。</p>`)}</label>
                     <select id="stscdev_dual_context_mode" class="text_pole">
                         <option value="recent5" ${dual.contextMode === 'recent5' ? 'selected' : ''}>最近5轮（默认）</option>
                         <option value="custom" ${dual.contextMode === 'custom' ? 'selected' : ''}>自定义轮数</option>
                         <option value="all" ${dual.contextMode === 'all' ? 'selected' : ''}>全部聊天</option>
                     </select>
-                    <div class="stscdev-muted">“一轮”指一组用户消息与AI回复；当前用户刚发送的消息会额外加入。</div>
+
                 </div>
                 <div id="stscdev_dual_custom_turns_wrap" class="stscdev-field ${customTurnsVisible ? '' : 'stscdev-field-disabled'}">
                     <label>自定义轮数</label>
@@ -4414,35 +4428,33 @@ function renderSettingsTab() {
             <label class="checkbox_label" style="margin-top:12px">
                 <input id="stscdev_dual_stream" type="checkbox" ${dual.stream !== false ? 'checked' : ''}>
                 独立自检API使用流式请求（推荐）
-            </label>
-            <div class="stscdev-muted">默认开启，可随API配置保存。边接收边等待，完整接收后才提交自检结论；不是逐字显示答案。不支持流式的接口可关闭。</div>
+             ${uiHelp("独立自检API使用流式请求（推荐）", `<p>默认开启，可随API配置保存。边接收边等待，完整接收后才提交自检结论；不是逐字显示答案。不支持流式的接口可关闭。</p>`)}</label>
+
 
             <div class="stscdev-grid-2" style="margin-top:10px">
                 <div class="stscdev-field">
-                    <label>${dual.stream !== false ? '流式无数据等待时间（秒）' : '单次请求等待时间（秒）'}</label>
+                    <label>${dual.stream !== false ? '流式无数据等待时间（秒）' : '单次请求等待时间（秒）'} ${uiHelp("等待时间与后台保护", `<p>可设60～900秒，默认150秒。思考较慢时可先试300或600秒，修改后点击顶部“保存更改”；此值随API配置保存，首次请求和最多一次精简重试都使用同一等待时间，不再把重试限制为60秒。</p><p>流式：收到数据就重新计算无数据等待，每次请求的前台总等待上限为设置值的3倍。非流式：每次请求按设置的总时长等待。连接测试只发简短消息，不能保证实际自检也同样快；延长插件等待不能修复接口或中转商提前断连。</p><p>副API生成已自动开启后台保护：后台时间不计入前台超时，后台累计最多等待10分钟，返回后至少留15秒接收数据。此保护不作用于连接测试，也不能防止系统冻结、关闭网页或主API断连；生成时尽量保持酒馆在前台且不要锁屏。</p>`)}</label>
                     <input id="stscdev_dual_timeout_seconds" class="text_pole" type="number" min="${STSC_DUAL_TIMEOUT_MIN}" max="${STSC_DUAL_TIMEOUT_MAX}" step="1" value="${normalizeDualApiTimeout(dual.timeoutSeconds)}">
-                    <div class="stscdev-muted">可设60～900秒，默认150秒。思考较慢时可先试300或600秒，修改后点击顶部“保存更改”；此值随API配置保存，首次请求和最多一次精简重试都使用同一等待时间，不再把重试限制为60秒。</div>
-                    <div class="stscdev-muted">流式：收到数据就重新计算无数据等待，每次请求的前台总等待上限为设置值的3倍。非流式：每次请求按设置的总时长等待。连接测试只发简短消息，不能保证实际自检也同样快；延长插件等待不能修复接口或中转商提前断连。</div>
-                    <div class="stscdev-muted">副API生成已自动开启后台保护：后台时间不计入前台超时，后台累计最多等待10分钟，返回后至少留15秒接收数据。此保护不作用于连接测试，也不能防止系统冻结、关闭网页或主API断连；生成时尽量保持酒馆在前台且不要锁屏。</div>
+
+
+
                 </div>
                 <div class="stscdev-field">
                     <label>瞬时错误补救</label>
-                    <label class="checkbox_label"><input id="stscdev_dual_retry_transient" type="checkbox" ${dual.retryTransient ? 'checked' : ''}> 自动精简重试一次</label>
-                    <div class="stscdev-muted">用于超时、限流、服务器异常、网络中断、完全没有可用自检答案或缺少复盘。已有部分答案时，漏题／缺依据只标记缺项，不因此重试、回退或停止。认证失败不重试；切后台后断连也不自动重发副API。</div>
+                    <label class="checkbox_label"><input id="stscdev_dual_retry_transient" type="checkbox" ${dual.retryTransient ? 'checked' : ''}> 自动精简重试一次 ${uiHelp("自动精简重试一次", `<p>用于超时、限流、服务器异常、网络中断、完全没有可用自检答案或缺少复盘。已有部分答案时，漏题／缺依据只标记缺项，不因此重试、回退或停止。认证失败不重试；切后台后断连也不自动重发副API。</p>`)}</label>
+
                 </div>
             </div>
 
-            <div class="stscdev-dual-regex-note" style="margin-top:10px">
+            <div class="stscdev-inline-note">聊天正文读取 ${uiHelp('聊天正文读取说明', `<div class="stscdev-dual-regex-note" style="margin-top:10px">
                 <b>聊天正文读取说明</b>
                 <span>自检API读取的是经过酒馆当前全局正则与角色局部出站正则处理后的聊天内容，与酒馆主API看到的正文保持一致。</span>
-            </div>
+            </div>`)}</div>
 
             <div class="stscdev-dual-branch-card" style="margin-top:12px">
                 <label class="checkbox_label stscdev-strong-checkbox">
                     <input id="stscdev_dual_transform_format" type="checkbox" ${dual.transformFormat ? 'checked' : ''}>
-                    将自检格式转化为强力规范
-                </label>
-                <div class="stscdev-dual-branch-grid">
+                    将自检格式转化为强力规范 ${uiHelp('强力规范', `<div class="stscdev-dual-branch-grid">
                     <div class="stscdev-dual-branch ${!dual.transformFormat ? 'is-active' : ''}">
                         <b>不勾选</b>
                         <span>把问题、答案与依据原样作为 <code>Assistant role</code> 临时交给酒馆主API。</span>
@@ -4451,18 +4463,19 @@ function renderSettingsTab() {
                         <b>勾选后</b>
                         <span>插件把自检答案包装成更明确的执行规范，再作为 <code>System role</code> 临时交给酒馆主API。</span>
                     </div>
-                </div>
-                <div class="stscdev-muted" style="margin-top:8px">无论选择哪一种，自检与规范都只用于本轮，不写入正式聊天记录。</div>
+                </div><p>自检和规范只用于本轮，不写入正式聊天记录；此转换在本地完成，不增加一次API调用。</p>`)}</label>
+
+
                 <label class="checkbox_label stscdev-strong-checkbox" style="margin-top:12px">
                     <input id="stscdev_previous_review" type="checkbox" ${dual.previousReview ? 'checked' : ''}>
                     开启上一轮复盘
-                </label>
-                <div class="stscdev-muted">仅双API支持；检查上一轮自检与正文的疑似偏差。复盘结果只作为线索，不会自动修改剧情。</div>
+                 ${uiHelp("开启上一轮复盘", `<p>仅双API支持；检查上一轮自检与正文的疑似偏差。复盘结果只作为线索，不会自动修改剧情。</p>`)}</label>
+
                 <label class="checkbox_label" style="margin-top:8px">
                     <input id="stscdev_review_content_only" type="checkbox" ${dual.reviewContentOnly ? 'checked' : ''} ${!dual.previousReview ? 'disabled' : ''}>
                     过滤标签：复盘仅发送 &lt;content&gt; 内的正文
-                </label>
-                <div class="stscdev-muted">不勾选：保留上一轮完整消息。勾选：只提取完整的 &lt;content&gt;…&lt;/content&gt; 内容，多个正文段按顺序合并；找不到正文时提示无法核对，不回退全文。仅影响副API的复盘正文及聊天中对应的上一轮消息，不修改聊天记录；仍沿用现有长度上限。</div>
+                 ${uiHelp("过滤正文标签", `<p>不勾选：保留上一轮完整消息。勾选：只提取完整的 &lt;content&gt;…&lt;/content&gt; 内容，多个正文段按顺序合并；找不到正文时提示无法核对，不回退全文。仅影响副API的复盘正文及聊天中对应的上一轮消息，不修改聊天记录；仍沿用现有长度上限。</p>`)}</label>
+
             </div>
 
             <div class="stscdev-grid-2" style="margin-top:12px">
@@ -4473,16 +4486,16 @@ function renderSettingsTab() {
                         <option value="stop" ${dual.failureMode === 'stop' ? 'selected' : ''}>停止本轮生成并提示错误</option>
                     </select>
                 </div>
-                <div class="stscdev-dual-library-note">
+                <div class="stscdev-inline-note">双API资料库说明 ${uiHelp('资料库在双API模式下', `<div class="stscdev-dual-library-note">
                     <b>资料库在双API模式下</b>
                     <span>资料库自动问题会改成“自包含规则型问题”，要求自检API说清楚正文具体该怎么写、怎么遵照；酒馆主API即使没有直接读取资料原文，也能看懂答案。</span>
-                </div>
+                </div>`)}</div>
             </div>
         </div>
 
         <div class="stscdev-section">
-            <div class="stscdev-section-title">自检与快捷指令默认注入位置</div>
-            <div class="stscdev-muted">默认使用“聊天深度0 / System”，使自检要求靠近本轮回复，也兼容没有主提示词槽位的预设。旧版默认“系统最前 / 0 / System”会迁移一次，自定义位置保留；可手动改回，但相对位置依赖预设的主提示词槽位。此设置不改变模型的思考参数。</div>
+            <div class="stscdev-section-title">自检与快捷指令默认注入位置 ${uiHelp("自检与快捷指令默认注入位置", `<p>默认使用“聊天深度0 / System”，使自检要求靠近本轮回复，也兼容没有主提示词槽位的预设。旧版默认“系统最前 / 0 / System”会迁移一次，自定义位置保留；可手动改回，但相对位置依赖预设的主提示词槽位。此设置不改变模型的思考参数。</p>`)}</div>
+
             <div class="stscdev-grid-3" style="margin-top:10px">
                 <div class="stscdev-field"><label>位置</label><select id="stscdev_injection_position" class="text_pole">
                     <option value="before" ${settings.injection.position === 'before' ? 'selected' : ''}>系统最前</option>
@@ -4497,13 +4510,18 @@ function renderSettingsTab() {
                 </select></div>
             </div>
         </div>
-        <div class="stscdev-section">
-            <div class="stscdev-section-title">上下文处理</div>
-            <div>插件不会在流式生成期间添加整段遮罩。建议使用 README 中提供的正则，仅隐藏 &lt;stscdev_self_check&gt; 标签内的自检内容。</div>
+        <div class="stscdev-section stscdev-quiet-section"><div class="stscdev-section-title">上下文与标签 ${uiHelp('上下文处理', `<div>插件不会在流式生成期间添加整段遮罩。建议使用 README 中提供的正则，仅隐藏 &lt;stscdev_self_check&gt; 标签内的自检内容。</div>
             <div>生成完成后，插件会提取自检并从聊天正文中剥离。自检不会随聊天正文发给下一轮主API；开启双API复盘时，会将上一轮自检与正文提供给自检API。</div>
             <div class="stscdev-code-note">&lt;stscdev_self_check&gt;…&lt;/stscdev_self_check&gt; → 正则隐藏并由插件保存
-结束标签之后 → 正常流式正文</div>
+结束标签之后 → 正常流式正文</div>`)}</div></div>
+        <div class="stscdev-section">
+            <div class="stscdev-section-title">更新提示</div>
+            <label class="checkbox_label"><input id="stscdev_update_notices_enabled" type="checkbox" ${settings.updateNotice?.enabled !== false ? 'checked' : ''}> 开启更新提示 ${uiHelp("开启更新提示", `<p>开启：每个新版本主动弹窗提示一次；未更新前，魔法棒入口和左上角版本号持续显示红点。</p><p>关闭：不主动弹窗；两个入口各提示一次，点击对应入口后该红点消失，刷新也不再提示同一版本。下个新版本重新提示。</p><p>保存更改后生效。关闭提醒不会关闭更新检查，仍可点击版本号手动查看和更新。</p>`)}</label>
+
+
+
         </div>
+        ${devMigrationSettingsHtml()}
     `);
 
     if (dualVisible) {
@@ -4537,9 +4555,9 @@ function renderAppearanceTab() {
             <div class="stscdev-floating-customizer">
                 <div class="stscdev-field"><label>样式</label><select id="stscdev_floating_style" class="text_pole"><option value="theme" ${settings.appearance.floatingStyle === 'theme' ? 'selected' : ''}>跟随插件主题</option><option value="glass" ${settings.appearance.floatingStyle === 'glass' ? 'selected' : ''}>磨砂玻璃</option><option value="solid" ${settings.appearance.floatingStyle === 'solid' ? 'selected' : ''}>纯色卡片</option><option value="minimal" ${settings.appearance.floatingStyle === 'minimal' ? 'selected' : ''}>轻量极简</option></select></div>
                 <div class="stscdev-field stscdev-range-field"><label>宽度 <span id="stscdev_floating_width_value">${Math.round(settings.appearance.floatingWidth)}px</span></label><input id="stscdev_floating_width" type="range" min="300" max="680" step="10" value="${Math.round(settings.appearance.floatingWidth)}"></div>
-                <div class="stscdev-field stscdev-range-field"><label>高度 <span id="stscdev_floating_height_value">${Math.round(settings.appearance.floatingHeight)}px</span></label><input id="stscdev_floating_height" type="range" min="300" max="820" step="10" value="${Math.round(settings.appearance.floatingHeight)}"></div>
+                <div class="stscdev-field stscdev-range-field"><label>高度 <span id="stscdev_floating_height_value">${Math.round(settings.appearance.floatingHeight)}px</span> ${uiHelp("移动端悬浮窗", `<p>移动端会自动限制在安全区域内；悬浮按钮拖到左右边缘后会收纳一半，按钮位置会持续保存。</p>`)}</label><input id="stscdev_floating_height" type="range" min="300" max="820" step="10" value="${Math.round(settings.appearance.floatingHeight)}"></div>
             </div>
-            <div class="stscdev-muted">移动端会自动限制在安全区域内，拖到左右边缘后会收纳一半；悬浮按钮位置会持续保存。</div>
+
         </div>`);
 }
 
@@ -5669,6 +5687,22 @@ ${questionText}
 }
 
 function bindUiEvents() {
+    // Escape dismisses only this topmost help, not the manager beneath it.
+    document.getElementById('stscdev_help_dialog')?.addEventListener('keydown', event => {
+        if (event.key === 'Escape') event.stopPropagation();
+    });
+    // An independent native modal keeps help from replacing an in-progress operation dialog.
+    $('#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel').on('click', '[data-ui-help]', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openUiHelp(this);
+    });
+    $('#stscdev_help_close').on('click', () => document.getElementById('stscdev_help_dialog')?.close());
+    $('#stscdev_help_dialog').on('click', function (event) {
+        if (event.target !== this) return;
+        const box = this.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) this.close();
+    });
     $('#stscdev_dialog_overlay').on('input', '#stscdev_error_help_search', function () {
         if (!errorHelpState) return;
         errorHelpState.query = this.value;
@@ -5805,7 +5839,15 @@ function bindUiEvents() {
         }
         preset.name = nextName;
         markDirty();
-        renderAll();
+        // A blur must not replace the button the user is clicking next (including help).
+        $('#stscdev_tab_presets .stscdev-preset-select').find('option').each(function () {
+            // A new option also invalidates Select2's cached search text for this entry.
+            if (this.value === preset.id) $(this).replaceWith(new Option(nextName, this.value, this.defaultSelected, this.selected));
+        });
+        $('#stscdev_tab_presets .stscdev-preset-select').trigger('change.select2');
+        renderManagerSubtitle();
+        renderStatusTab();
+        renderFloating();
     });
 
     $('#stscdev_manager_overlay').on('change', '#stscdev_preset_enabled', function () {
@@ -6501,8 +6543,9 @@ function bindUiEvents() {
                 const migrated = applyDevSettingsMigration({ restore });
                 closeDialog();
                 applyTheme(migrated);
+                performSwitchTab('settings');
                 renderAll();
-                toastr.success(restore ? '已恢复复制前的测试版设置。' : 'DEV 设置已迁入并保存。请在酒馆扩展页停用 DEV 并刷新页面。', '墨提斯之镜 DEV');
+                toastr.success(restore ? '已恢复复制前的测试版设置。' : '正式版配置已复制到测试版并保存，正式版保持原样。测试生成前请手动关闭正式版插件总开关。', '墨提斯之镜 DEV');
             } catch (error) {
                 toastr.warning(error.message, '墨提斯之镜 DEV');
             }

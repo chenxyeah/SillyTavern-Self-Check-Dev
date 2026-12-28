@@ -1003,7 +1003,7 @@ test('empty floating instructions stay disabled and instruction names remain esc
     assert.equal(app.run("setInstructionActivation('empty', 'always')"), false);
 });
 
-test('version/identity are formal v0.4.22-beta.1; release metadata and UI stay in sync', () => {
+test('version/identity are DEV v0.4.22-beta.1; release metadata and UI stay in sync', () => {
     const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
     const release = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
     assert.equal(manifest.version, '0.4.22-beta.1');
@@ -1015,7 +1015,9 @@ test('version/identity are formal v0.4.22-beta.1; release metadata and UI stay i
     const settings = readFileSync(new URL('../settings.html', import.meta.url), 'utf8');
     assert.ok(settings.includes('>v' + manifest.version + '<'));
     const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-    assert.ok(readme.includes('当前正式版本：`' + manifest.version + '`'));
+    assert.ok(readme.includes('当前测试版本：`' + manifest.version + '`'));
+    assert.equal(manifest.homePage, 'https://github.com/chenxyeah/SillyTavern-Self-Check-Dev');
+    assert.match(manifest.display_name, /DEV/);
 });
 
 test('request controls render escaped values and edit draft only without requests', () => {
@@ -2769,4 +2771,61 @@ test('HTTP200 provider errors and empty/safety results are no longer misreported
     }
     app.scope.errorToFormat = adapters.providerError(200,{error:{message:'Unauthorized'}});
     assert.ok(app.run('dualApiFailureMessage(errorToFormat)').includes('密钥错误'));
+});
+
+test('DEV channel keeps formal runtime, settings, metadata and update endpoints isolated', async () => {
+    const app = plugin();
+    assert.equal(app.run('STSC_MODULE'), 'sillytavern_self_check_dev');
+    assert.equal(app.run('STSC_CHAT_META_KEY'), 'sillytavern_self_check_dev_latest');
+    assert.equal(app.run('STSC_CHECK_TAG'), 'stscdev_self_check');
+    assert.equal(app.run('STSC_FOLDER'), 'third-party/SillyTavern-Self-Check-Dev');
+    assert.equal(app.run('STSC_EXTENSION_FOLDER_NAME'), 'SillyTavern-Self-Check-Dev');
+    assert.equal(app.run('STSC_REMOTE_MANIFEST_URLS.every(url => url.includes("SillyTavern-Self-Check-Dev"))'), true);
+    app.st.extensionSettings.sillytavern_self_check = {enabled:true, untouched:'SYNTHETIC_FORMAL_SETTINGS'};
+    const before = JSON.stringify(app.st.extensionSettings.sillytavern_self_check);
+    app.run('globalThis.sillyTavernSelfCheckInterceptor = () => {}; normalizeSettings()');
+    await app.run('sillyTavernSelfCheckDevInterceptor([],10000,()=>{},"normal")');
+    assert.equal(app.run('pendingRun'), null);
+    assert.equal(app.requestBodies.length, 0);
+    assert.equal(JSON.stringify(app.st.extensionSettings.sillytavern_self_check), before);
+});
+
+test('DEV settings copy is opt-in, deep copied and reversible without writing formal settings', () => {
+    const app = plugin();
+    app.run(`editDraft=null;editDirty=false;normalizeSettings();
+        ctx().extensionSettings.sillytavern_self_check={...clone(DEFAULT_SETTINGS),enabled:false,mode:'dual_api',presets:[createPreset('合成正式版预设')]};`);
+    const formalBefore=JSON.stringify(app.st.extensionSettings.sillytavern_self_check);
+    const devBefore=app.run('JSON.stringify(normalizeSettings())');
+    app.run('applyDevSettingsMigration()');
+    assert.equal(app.run('normalizeSettings().mode'),'dual_api');
+    app.run("normalizeSettings().presets[0].name='仅修改合成测试副本'");
+    assert.equal(JSON.stringify(app.st.extensionSettings.sillytavern_self_check),formalBefore);
+    app.run('applyDevSettingsMigration({restore:true})');
+    assert.equal(app.run('JSON.stringify(normalizeSettings())'),devBefore);
+    assert.equal(JSON.stringify(app.st.extensionSettings.sillytavern_self_check),formalBefore);
+});
+
+test('inline help is a keyboard button with inert explanation content, escaped titles and no credential copy', () => {
+    const app=plugin();
+    const markup=app.run(`uiHelp('<img src=x onerror=alert(1)>','<p>仅为合成说明。</p>')`);
+    assert.match(markup,/type="button" data-ui-help aria-haspopup="dialog"/);
+    assert.match(markup,/<template data-ui-help-content>/);
+    assert.ok(!markup.includes('<img'));
+    app.run('renderSettingsTab()');
+    const settings=app.html['#stscdev_tab_settings'];
+    const help=[...settings.matchAll(/<template data-ui-help-content>([\s\S]*?)<\/template>/g)].map(m=>m[1]);
+    assert.ok(help.length>=15);
+    assert.ok(help.every(item=>!item.includes('TEST_SECRET')));
+    assert.ok(help.some(item=>item.includes('System role')&&item.includes('Assistant role')));
+    assert.match(settings,/stscdev-disclosure stscdev-runtime-details/);
+});
+
+test('renaming a preset updates the draft without rebuilding the clicked controls', () => {
+    const app=plugin();
+    app.run(`let fullRenderCount=0;renderAll=()=>{fullRenderCount++};renderManagerSubtitle=renderStatusTab=renderFloating=()=>{};
+        editDraft.presets=[createPreset('原合成预设')];editDraft.ui.editingGeneralPresetId=editDraft.presets[0].id;`);
+    app.event('change','#stscdev_preset_name','新的合成名称');
+    assert.equal(app.run('getEditingPreset().name'),'新的合成名称');
+    assert.equal(app.run('editDirty'),true);
+    assert.equal(app.run('fullRenderCount'),0);
 });
