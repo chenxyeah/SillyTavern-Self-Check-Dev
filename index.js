@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.10';
+const STSC_VERSION = '0.4.22-beta.11';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -51,10 +51,11 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-12-28',
-    title: '无框星月与晴空星轨（测试版）',
+    title: '五色日夜与紧凑手机界面（测试版）',
     changes: Object.freeze([
-        '悬浮入口去掉方形底板，改为有高光和投影的蓝色月牙与金色星芒。保留原有点击范围、拖动及透明度设置。',
-        '保留原排版，在晴空蓝主题中细化页头、导航、卡片、状态图标和浮窗问答。',
+        '晴空蓝、樱雾粉、青磁绿、木藤紫、奶杏金均可切换日间和夜间，默认日间。旧月光蓝自动改为晴空蓝。',
+        '悬浮星月图标改用与页头一致的简洁线面，颜色随插件变化。',
+        '手机标题栏和导航各占一行，未保存提醒改为居中小弹窗。',
     ]),
 });
 
@@ -126,11 +127,10 @@ function actionIcon(name) {
 }
 
 const STSC_THEMES = Object.freeze([
-    { id: 'default', name: '默认：晴空蓝' },
+    { id: 'default', name: '晴空蓝' },
     { id: 'rose', name: '樱雾粉' },
-    { id: 'blue', name: '月光蓝' },
-    { id: 'mint', name: '青瓷绿' },
-    { id: 'violet', name: '暮藤紫' },
+    { id: 'mint', name: '青磁绿' },
+    { id: 'violet', name: '木藤紫' },
     { id: 'gold', name: '奶杏金' },
 ]);
 
@@ -181,6 +181,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     persistentInstructionIds: [],
     appearance: {
         theme: 'default',
+        themeMode: 'day',
         floatingEnabled: false,
         floatingStyle: 'theme',
         floatingOpacity: 0.8,
@@ -496,6 +497,7 @@ function normalizeSettings() {
     // Also retire the beta.4/5 palette for existing installs.
     const resetTheme = !STSC_THEMES.some(theme => theme.id === settings.appearance.theme);
     if (resetTheme) settings.appearance.theme = DEFAULT_SETTINGS.appearance.theme;
+    settings.appearance.themeMode = settings.appearance.themeMode === 'night' ? 'night' : 'day';
     settings.appearance.floatingEnabled = Boolean(settings.appearance.floatingEnabled);
     settings.appearance.floatingStyle = ['theme', 'glass', 'solid', 'minimal'].includes(settings.appearance.floatingStyle) ? settings.appearance.floatingStyle : 'theme';
     settings.appearance.floatingOpacity = clampNumber(settings.appearance.floatingOpacity, 0.1, 1, DEFAULT_SETTINGS.appearance.floatingOpacity);
@@ -1418,16 +1420,19 @@ function requestUnsavedDecision(action) {
     pendingUnsavedAction = action;
     openDialog(
         '当前内容尚未保存',
-        '<div class="stscdev-unsaved-message">你刚刚修改的内容还没有保存。请选择保存、放弃更改，或继续留在当前页面。</div>',
+        '<div class="stscdev-unsaved-message">要保存这次修改吗？放弃后会恢复上次保存的内容。</div>',
         '<button class="menu_button" type="button" data-dialog-action="unsaved-cancel">继续编辑</button>' +
         '<button class="menu_button stscdev-danger-button" type="button" data-dialog-action="unsaved-discard">放弃更改</button>' +
-        '<button class="menu_button stscdev-primary-button" type="button" data-dialog-action="unsaved-save">保存并继续</button>'
+        '<button class="menu_button stscdev-primary-button" type="button" data-dialog-action="unsaved-save">保存并继续</button>',
+        'unsaved'
     );
 }
 
 function applyTheme(settings = getUiSettings()) {
     const theme = settings?.appearance?.theme || DEFAULT_SETTINGS.appearance.theme;
-    $('#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_help_dialog, #stscdev_floating_root, #stscdev_floating_panel').attr('data-stscdev-theme', theme);
+    const mode = settings?.appearance?.themeMode === 'night' ? 'night' : 'day';
+    $('#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_help_dialog, #stscdev_floating_root, #stscdev_floating_panel')
+        .attr('data-stscdev-theme', theme).attr('data-stscdev-mode', mode);
 }
 
 function applyFloatingAppearance(settings = getUiSettings()) {
@@ -4283,11 +4288,7 @@ function openUiHelp(button) {
     if (!template?.content || !dialog || dialog.open) return;
     const body = document.getElementById('stscdev_help_body');
     body.replaceChildren(template.content.cloneNode(true));
-    // Match the active theme without modifying any saved appearance setting.
-    const style = getComputedStyle(button);
-    for (const token of ['panel', 'text', 'border', 'muted-text', 'input', 'accent']) {
-        dialog.style.setProperty(`--stscdev-${token}`, style.getPropertyValue(`--stscdev-${token}`));
-    }
+    applyTheme();
     dialog.showModal();
 }
 
@@ -4575,12 +4576,18 @@ function renderAppearanceTab() {
     const settings = getUiSettings();
     $('#stscdev_tab_appearance').html(`
         <div class="stscdev-section">
-            <div class="stscdev-section-title">主题与颜色</div>
-            <div class="stscdev-field">
-                <label for="stscdev_theme">插件配色</label>
-                <select id="stscdev_theme" class="text_pole">
-                    ${STSC_THEMES.map(theme => `<option value="${theme.id}" ${settings.appearance.theme === theme.id ? 'selected' : ''}>${theme.name}</option>`).join('')}
-                </select>
+            <div class="stscdev-palette-heading">
+                <div class="stscdev-section-title">主题与颜色</div>
+                <div class="stscdev-mode-options" role="radiogroup" aria-label="明暗模式">
+                    <label><input type="radio" name="stscdev_mode" value="day" ${settings.appearance.themeMode !== 'night' ? 'checked' : ''}><span><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>日间</span></label>
+                    <label><input type="radio" name="stscdev_mode" value="night" ${settings.appearance.themeMode === 'night' ? 'checked' : ''}><span><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.4 8.4 0 1 0 10 10Z"/></svg>夜间</span></label>
+                </div>
+            </div>
+            <div class="stscdev-theme-options" role="radiogroup" aria-label="插件配色">
+                ${STSC_THEMES.map(theme => `<label>
+                    <input type="radio" name="stscdev_theme" value="${theme.id}" ${settings.appearance.theme === theme.id ? 'checked' : ''}>
+                    <span><i aria-hidden="true"></i>${theme.name}</span>
+                </label>`).join('')}
             </div>
         </div>
         <div class="stscdev-section">
@@ -5006,14 +5013,15 @@ function closeManager() {
     requestUnsavedDecision(performCloseManager);
 }
 
-function openDialog(title, bodyHtml, footerHtml = '') {
+function openDialog(title, bodyHtml, footerHtml = '', variant = '') {
     errorHelpState = null;
     referencePlanDialogState = null;
     referenceSourceDialogState = null;
     $('#stscdev_dialog_title').text(title || '操作');
     $('#stscdev_dialog_body').html(bodyHtml || '');
     $('#stscdev_dialog_footer').html(footerHtml || '');
-    $('#stscdev_dialog_overlay').removeClass('stscdev-hidden').attr('aria-hidden', 'false');
+    $('#stscdev_dialog_overlay').toggleClass('stscdev-compact-confirm', variant === 'unsaved')
+        .removeClass('stscdev-hidden').attr('aria-hidden', 'false');
     $('body').addClass('stscdev-modal-open');
 }
 
@@ -6210,10 +6218,15 @@ function bindUiEvents() {
         markDirty();
     });
 
-    $('#stscdev_manager_overlay').on('change', '#stscdev_theme', function () {
-        getUiSettings().appearance.theme = STSC_THEMES.some(theme => theme.id === this.value) ? this.value : DEFAULT_SETTINGS.appearance.theme;
+    $('#stscdev_manager_overlay').on('change', 'input[name="stscdev_theme"]', function () {
+        if (!STSC_THEMES.some(theme => theme.id === this.value)) return;
+        getUiSettings().appearance.theme = this.value;
         markDirty();
-        applyTheme(getUiSettings());
+        renderFloating();
+    });
+    $('#stscdev_manager_overlay').on('change', 'input[name="stscdev_mode"]', function () {
+        getUiSettings().appearance.themeMode = this.value === 'night' ? 'night' : 'day';
+        markDirty();
         renderFloating();
     });
     $('#stscdev_manager_overlay').on('change', '#stscdev_floating_enabled', function () {

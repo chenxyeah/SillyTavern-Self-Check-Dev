@@ -22,24 +22,24 @@
         <path fill="#ffbf54" stroke="white" d="M337 54Q338 62 345 63 338 64 337 72 336 64 329 63 336 62 337 54Z"/>
       </svg>
       <div class="stscdev-manager-heading">
-        <div class="stscdev-manager-title"><svg class="stscdev-line-icon stscdev-mirror" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path id="stscdev_moon_star" d="M29 5.4A26.8 26.8 0 1 0 58.2 36c.25-2-1.58-2.5-2.9-1.4C43.4 45 24.2 37.9 23 22.1c-.44-5.7 2.1-11 6.8-14.5 1-.8.6-2.3-.8-2.2Z" fill="currentColor" stroke="none"/><path d="M42 7.4Q43 4 44 7.4C45.6 15 47.3 17 54.5 19Q58 20 54.5 21C47.3 23 45.6 25 44 32.6Q43 36 42 32.6C40.4 25 38.7 23 31.5 21Q28 20 31.5 19C38.7 17 40.4 15 42 7.4Z" fill="#ffc651" stroke="#ca8128"/></svg>墨提斯之镜 <span class="stscdev-build">DEV</span> <button id="stscdev_version_button" class="stscdev-manager-version" type="button" title="查看版本信息">v0.4.22-beta.10<span class="stscdev-header-dot" aria-hidden="true"></span></button></div>
+        <div class="stscdev-manager-title"><svg class="stscdev-line-icon stscdev-mirror" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path id="stscdev_moon_star" d="M29 5.4A26.8 26.8 0 1 0 58.2 36c.25-2-1.58-2.5-2.9-1.4C43.4 45 24.2 37.9 23 22.1c-.44-5.7 2.1-11 6.8-14.5 1-.8.6-2.3-.8-2.2Z" fill="currentColor" stroke="none"/><path d="M42 7.4Q43 4 44 7.4C45.6 15 47.3 17 54.5 19Q58 20 54.5 21C47.3 23 45.6 25 44 32.6Q43 36 42 32.6C40.4 25 38.7 23 31.5 21Q28 20 31.5 19C38.7 17 40.4 15 42 7.4Z" fill="#ffc651" stroke="#ca8128"/></svg>墨提斯之镜 <span class="stscdev-build">DEV</span> <button id="stscdev_version_button" class="stscdev-manager-version" type="button" title="查看版本信息" aria-label="DEV 版本信息">v0.4.22-beta.11<span class="stscdev-header-dot" aria-hidden="true"></span></button></div>
         <div id="stscdev_manager_subtitle" class="stscdev-manager-subtitle"></div>
       </div>
       <div class="stscdev-header-actions">
-        <button id="stscdev_log_button" class="menu_button stscdev-header-log-button" type="button" aria-label="运行日志"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4v5h5M3.5 8a9 9 0 1 1 .3 9M12 7v5l3.5 2"/></svg>运行日志<span class="stscdev-header-dot" aria-hidden="true"></span></button>
+        <button id="stscdev_log_button" class="menu_button stscdev-header-log-button" type="button" aria-label="运行日志" title="运行日志"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4v5h5M3.5 8a9 9 0 1 1 .3 9M12 7v5l3.5 2"/></svg><span class="stscdev-action-text">运行日志</span><span class="stscdev-header-dot" aria-hidden="true"></span></button>
         <span id="stscdev_save_state" class="stscdev-save-state">已保存</span>
-        <button id="stscdev_save_changes" class="menu_button stscdev-save-button" type="button" disabled><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5 9.5 18 20 6.5"/></svg>保存更改</button>
+        <button id="stscdev_save_changes" class="menu_button stscdev-save-button" type="button" aria-label="保存更改" title="保存更改" disabled><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5 9.5 18 20 6.5"/></svg><span class="stscdev-action-text">保存更改</span></button>
         <button id="stscdev_close_manager" class="menu_button stscdev-icon-button" type="button" title="关闭" aria-label="关闭"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
       </div>
     </div>
 
     <div class="stscdev-tabs" role="tablist" aria-label="墨提斯之镜 DEV 功能页">
-      <button class="stscdev-tab active" type="button" data-tab="status" role="tab" aria-selected="true"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>当前状态</button>
-      <button class="stscdev-tab" type="button" data-tab="presets" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h8a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h2M9 3h6v4H9zM8 14l2.5 2.5L16 11"/></svg>自检预设</button>
-      <button class="stscdev-tab" type="button" data-tab="references" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16M8 4v16M12 6v14M16 4l4 15"/></svg>参考资料库</button>
-      <button class="stscdev-tab" type="button" data-tab="temporary" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 2 4 13h7l-.5 9L20 10h-7z"/></svg>快捷指令</button>
-      <button class="stscdev-tab" type="button" data-tab="settings" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>插件设置</button>
-      <button class="stscdev-tab" type="button" data-tab="appearance" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V7q0-3 3-3ZM3 9h18M12 18v3m-4 0h8"/></svg>界面显示</button>
+      <button class="stscdev-tab active" type="button" data-tab="status" role="tab" aria-label="当前状态" aria-selected="true"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span class="stscdev-full-name">当前状态</span><span class="stscdev-short-name" aria-hidden="true">状态</span></button>
+      <button class="stscdev-tab" type="button" data-tab="presets" role="tab" aria-label="自检预设" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h8a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h2M9 3h6v4H9zM8 14l2.5 2.5L16 11"/></svg><span class="stscdev-full-name">自检预设</span><span class="stscdev-short-name" aria-hidden="true">预设</span></button>
+      <button class="stscdev-tab" type="button" data-tab="references" role="tab" aria-label="参考资料库" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16M8 4v16M12 6v14M16 4l4 15"/></svg><span class="stscdev-full-name">参考资料库</span><span class="stscdev-short-name" aria-hidden="true">资料库</span></button>
+      <button class="stscdev-tab" type="button" data-tab="temporary" role="tab" aria-label="快捷指令" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 2 4 13h7l-.5 9L20 10h-7z"/></svg><span class="stscdev-full-name">快捷指令</span><span class="stscdev-short-name" aria-hidden="true">指令</span></button>
+      <button class="stscdev-tab" type="button" data-tab="settings" role="tab" aria-label="插件设置" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span class="stscdev-full-name">插件设置</span><span class="stscdev-short-name" aria-hidden="true">设置</span></button>
+      <button class="stscdev-tab" type="button" data-tab="appearance" role="tab" aria-label="界面显示" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V7q0-3 3-3ZM3 9h18M12 18v3m-4 0h8"/></svg><span class="stscdev-full-name">界面显示</span><span class="stscdev-short-name" aria-hidden="true">界面</span></button>
     </div>
 
     <div class="stscdev-manager-body">
@@ -77,27 +77,8 @@
   <button id="stscdev_floating_button" class="stscdev-floating-button" type="button" title="打开自检与快捷指令" aria-label="打开自检与快捷指令">
     <span class="stscdev-floating-icon" aria-hidden="true">
       <svg class="stscdev-moon-art" viewBox="0 0 64 64" focusable="false" aria-hidden="true">
-        <defs>
-          <radialGradient id="stscdev_opal" cx=".26" cy=".22" r=".82">
-            <stop stop-color="#efffff"/>
-            <stop offset=".29" stop-color="#99e6ff"/>
-            <stop offset=".57" stop-color="#579ffc"/>
-            <stop offset=".86" stop-color="#3365da"/>
-            <stop offset="1" stop-color="#829eff"/>
-          </radialGradient>
-          <linearGradient id="stscdev_honey" x2=".45" y2="1">
-            <stop stop-color="#fffce1"/>
-            <stop offset=".46" stop-color="#ffe782"/>
-            <stop offset="1" stop-color="#ff9b33"/>
-          </linearGradient>
-        </defs>
-        <path d="M29 5.4A26.8 26.8 0 1 0 58.2 36c.25-2-1.58-2.5-2.9-1.4C43.4 45 24.2 37.9 23 22.1c-.44-5.7 2.1-11 6.8-14.5 1-.8.6-2.3-.8-2.2Z" fill="url(#stscdev_opal)" stroke="#3463bd" stroke-width="1.35"/>
-        <path d="M7.8 29A24 24 0 0 1 24.5 9.2M8 34l.5 2.8" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M20.6 15.8C15.4 35 36.2 48.1 51.9 39.6 34 54 10.7 35.5 20.6 15.8Z" fill="#2259cb" opacity=".58"/>
-        <path d="M12.7 47.4Q34 67 55.6 38.8C49.1 60.4 24 64.3 12.7 47.4Z" fill="#bdeaff" opacity=".64"/>
-        <path d="M42 7.4Q43 4 44 7.4C45.6 15 47.3 17 54.5 19Q58 20 54.5 21C47.3 23 45.6 25 44 32.6Q43 36 42 32.6C40.4 25 38.7 23 31.5 21Q28 20 31.5 19C38.7 17 40.4 15 42 7.4Z" fill="url(#stscdev_honey)" stroke="#d88a29" stroke-width="1.3"/>
-        <path d="M43 10Q42 19 34 20L43 21Z" fill="#fff"/>
-        <path d="M56 2.2Q57 7 60.9 7.6 56.8 8.4 56 13 55 8.5 51 7.6 55 7 56 2.2Z" fill="#7ad9ff" stroke="#3978c9" stroke-width=".95"/>
+        <path d="M29 5.4A26.8 26.8 0 1 0 58.2 36c.25-2-1.58-2.5-2.9-1.4C43.4 45 24.2 37.9 23 22.1c-.44-5.7 2.1-11 6.8-14.5 1-.8.6-2.3-.8-2.2Z" fill="currentColor"/>
+        <path d="M42 7.4Q43 4 44 7.4C45.6 15 47.3 17 54.5 19Q58 20 54.5 21C47.3 23 45.6 25 44 32.6Q43 36 42 32.6C40.4 25 38.7 23 31.5 21Q28 20 31.5 19C38.7 17 40.4 15 42 7.4Z" fill="#ffc651" stroke="#ca8128"/>
       </svg>
     </span>
     <span id="stscdev_floating_badge" class="stscdev-floating-badge stscdev-hidden">!</span>

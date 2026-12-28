@@ -1003,10 +1003,10 @@ test('empty floating instructions stay disabled and instruction names remain esc
     assert.equal(app.run("setInstructionActivation('empty', 'always')"), false);
 });
 
-test('version/identity are DEV v0.4.22-beta.10; release metadata and UI stay in sync', () => {
+test('version/identity are DEV v0.4.22-beta.11; release metadata and UI stay in sync', () => {
     const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
     const release = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
-    assert.equal(manifest.version, '0.4.22-beta.10');
+    assert.equal(manifest.version, '0.4.22-beta.11');
     assert.equal(release.version, manifest.version);
     assert.equal(manifest.homePage, 'https://github.com/chenxyeah/SillyTavern-Self-Check-Dev');
     const app = plugin();
@@ -2856,34 +2856,38 @@ test('DEV uses its independent light palette by default and retires the forced b
     assert.equal(app.requestBodies.length,0);
 });
 
-test('named palettes and floating appearance survive the return to host defaults', () => {
-    for(const theme of ['rose','blue','mint','violet','gold']){
-        const app=plugin();
-        app.scope.themeFixture=theme;
-        app.run(`const settings=normalizeSettings();settings.appearance.theme=themeFixture;
-            settings.appearance.floatingEnabled=true;settings.appearance.floatingWidth=570;`);
-        assert.equal(app.run('normalizeSettings().appearance.theme'),theme);
-        assert.equal(app.run('normalizeSettings().appearance.floatingWidth'),570);
-        assert.equal(app.run('normalizeSettings().appearance.floatingEnabled'),true);
-    }
+test('the retired moonlight palette falls back without resetting floating settings', () => {
+    const app = plugin();
+    app.run(`const prefs = normalizeSettings().appearance;
+        Object.assign(prefs, { theme: 'blue', themeMode: 'invalid', floatingEnabled: true, floatingWidth: 570 });`);
+    assert.equal(app.run('normalizeSettings().appearance.theme'), 'default');
+    assert.equal(app.run('normalizeSettings().appearance.themeMode'), 'day');
+    assert.equal(app.run('normalizeSettings().appearance.floatingWidth'), 570);
+    assert.equal(app.run('normalizeSettings().appearance.floatingEnabled'), true);
 });
 
-test('theme selection preview in the draft; save and discard keep their existing semantics', () => {
-    const app=plugin();
+test('five daytime palettes and night variants preview, save and discard independently', () => {
+    const app = plugin();
     app.run('normalizeSettings();beginEditSession();renderAppearanceTab();renderAll=()=>{};refreshPluginUpdateNotice=()=>{};renderFloating=()=>{}');
-    const markup=app.html['#stscdev_tab_appearance'];
-    assert.match(markup,/<select id="stscdev_theme" class="text_pole">/);
-    assert.match(markup,/<option value="default" selected>/);
-    assert.match(markup,/默认：晴空蓝/);
-    assert.doesNotMatch(markup,/跟随酒馆/);
-    assert.doesNotMatch(markup,/data-theme-choice|nocturne/);
-    app.event('change','#stscdev_theme','blue');
-    assert.equal(app.run('getUiSettings().appearance.theme'),'blue');
-    assert.equal(app.run('normalizeSettings().appearance.theme'),'default');
+    const markup = app.html['#stscdev_tab_appearance'];
+    assert.equal(markup.match(/name="stscdev_theme"/g).length, 5);
+    for (const name of ['晴空蓝','樱雾粉','青磁绿','木藤紫','奶杏金','日间','夜间']) assert.ok(markup.includes(name));
+    assert.doesNotMatch(markup, /月光蓝|跟随酒馆/);
+    const pick = id => app.event('change','input[name="stscdev_theme"]',id);
+    const mode = value => app.event('change','input[name="stscdev_mode"]',value);
+    pick('rose'); mode('night');
+    assert.equal(app.run('getUiSettings().appearance.themeMode'), 'night');
+    assert.equal(app.run('normalizeSettings().appearance.themeMode'), 'day');
     app.run('discardEditDraft()');
     assert.equal(app.run('getUiSettings().appearance.theme'),'default');
-    app.event('change','#stscdev_theme','mint');app.run('commitEditDraft({notify:false})');
-    assert.equal(app.run('normalizeSettings().appearance.theme'),'mint');
+    assert.equal(app.run('getUiSettings().appearance.themeMode'),'day');
+    for (const id of ['default','rose','mint','violet','gold']) {
+        for (const value of ['day','night']) {
+            pick(id); mode(value); app.run('commitEditDraft({notify:false})');
+            assert.equal(app.run('normalizeSettings().appearance.theme'),id);
+            assert.equal(app.run('normalizeSettings().appearance.themeMode'),value);
+        }
+    }
     assert.equal(app.requestBodies.length,0);
 });
 
@@ -2894,8 +2898,9 @@ test('the DEV interface uses its own colors and its launcher reuses the header a
     const headerPath = markup.match(/id="stscdev_moon_star" d="([^"]+)"/)?.[1];
     const launcher = markup.match(/<button id="stscdev_floating_button"[\s\S]*?<\/button>/)?.[0];
     assert.ok(headerPath && launcher?.includes('<path d="' + headerPath + '"'), 'draw the moon inline; the host removes SVG use elements');
-    assert.match(launcher, /<radialGradient id="stscdev_opal"/);
-    assert.match(css, /\.stscdev-moon-art\s*\{[^}]*filter: drop-shadow/);
+    assert.doesNotMatch(launcher, /<defs|Gradient|<rect/);
+    assert.match(launcher, /fill="currentColor"/);
+    assert.match(css, /\.stscdev-moon-art\s*\{[^}]*var\(--stscdev-moon\)/);
     assert.match(css, /\.stscdev-floating-icon\s*\{[^}]*background: transparent;[^}]*box-shadow: none;/);
     assert.doesNotMatch(launcher, /<use\b/);
     assert.match(css, /\.stscdev-floating-icon\s*\{[^}]*opacity: var\(--stscdev-idle-opacity/);
