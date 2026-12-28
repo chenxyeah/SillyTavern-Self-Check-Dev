@@ -1,8 +1,28 @@
 <div id="stscdev_manager_overlay" class="stscdev-overlay stscdev-hidden" aria-hidden="true">
   <div class="stscdev-manager" role="dialog" aria-modal="true" aria-label="墨提斯之镜 DEV 管理器">
     <div class="stscdev-manager-header">
+      <svg class="stscdev-sky" viewBox="0 0 540 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 96C135 104 215 18 337 69S512 75 540 50V96Z" fill="white" opacity=".33"/>
+        <path d="M0 96C140 75 156 116 271 69S429 37 540 79V96Z" fill="#91c6ff" opacity=".27"/>
+        <path d="M0 96Q73 55 190 85T404 52Q476 12 540 22V96Z" fill="white" opacity=".36"/>
+        <g fill="none" stroke="white">
+          <path d="M-7 71Q60 113 208 64T535 42" stroke-width="1.4"/>
+          <path d="M-8 75Q60 120 210 67T540 48" opacity=".65"/>
+          <path d="M125 96Q365 91 399 -6" stroke-dasharray="2 4"/>
+        </g>
+        <g fill="none" stroke="#5f99ea" stroke-width=".9">
+          <path d="M11 36Q210 158 489 -2" opacity=".36"/>
+          <path d="M146 45 194 27 253 43 289 16 325 24" opacity=".54"/>
+        </g>
+        <g fill="#5895eb" stroke="white" stroke-width="1.2">
+          <circle cx="146" cy="45" r="2.6"/><circle cx="194" cy="27" r="3.4"/><circle cx="289" cy="16" r="2.5"/><circle cx="325" cy="24" r="2.8"/>
+          <circle cx="378" cy="50" r="3.5"/><circle cx="117" cy="77" r="2.8"/>
+        </g>
+        <path fill="white" d="M253 29Q255 41 266 43 255 45 253 57 251 45 240 43 251 41 253 29ZM90 34Q91 41 98 42 91 43 90 50 89 43 82 42 89 41 90 34ZM434 44Q436 53 445 54 436 56 434 65 433 56 424 54 433 53 434 44Z"/>
+        <path fill="#ffbf54" stroke="white" d="M337 54Q338 62 345 63 338 64 337 72 336 64 329 63 336 62 337 54Z"/>
+      </svg>
       <div class="stscdev-manager-heading">
-        <div class="stscdev-manager-title"><svg class="stscdev-line-icon stscdev-mirror" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path id="stscdev_moon_star" d="M20.8 11a9 9 0 1 1-8-8M7.3 16.7a6.6 6.6 0 0 1 0-9.4M17.5 1.8c.5 3.1 1.1 3.8 4.2 4.3-3.1.5-3.7 1.1-4.2 4.2-.5-3.1-1.1-3.7-4.2-4.2 3.1-.5 3.7-1.2 4.2-4.3Z"/></svg>墨提斯之镜 <span class="stscdev-build">DEV</span> <button id="stscdev_version_button" class="stscdev-manager-version" type="button" title="查看版本信息">v0.4.22-beta.9<span class="stscdev-header-dot" aria-hidden="true"></span></button></div>
+        <div class="stscdev-manager-title"><svg class="stscdev-line-icon stscdev-mirror" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path id="stscdev_moon_star" d="M29 5.4A26.8 26.8 0 1 0 58.2 36c.25-2-1.58-2.5-2.9-1.4C43.4 45 24.2 37.9 23 22.1c-.44-5.7 2.1-11 6.8-14.5 1-.8.6-2.3-.8-2.2Z" fill="currentColor" stroke="none"/><path d="M42 7.4Q43 4 44 7.4C45.6 15 47.3 17 54.5 19Q58 20 54.5 21C47.3 23 45.6 25 44 32.6Q43 36 42 32.6C40.4 25 38.7 23 31.5 21Q28 20 31.5 19C38.7 17 40.4 15 42 7.4Z" fill="#ffc651" stroke="#ca8128"/></svg>墨提斯之镜 <span class="stscdev-build">DEV</span> <button id="stscdev_version_button" class="stscdev-manager-version" type="button" title="查看版本信息">v0.4.22-beta.10<span class="stscdev-header-dot" aria-hidden="true"></span></button></div>
         <div id="stscdev_manager_subtitle" class="stscdev-manager-subtitle"></div>
       </div>
       <div class="stscdev-header-actions">
@@ -56,8 +76,28 @@
 <div id="stscdev_floating_root" class="stscdev-floating-root stscdev-hidden" aria-hidden="true">
   <button id="stscdev_floating_button" class="stscdev-floating-button" type="button" title="打开自检与快捷指令" aria-label="打开自检与快捷指令">
     <span class="stscdev-floating-icon" aria-hidden="true">
-      <svg class="stscdev-line-icon stscdev-mirror" viewBox="0 0 24 24" focusable="false">
-        <path d="M20.8 11a9 9 0 1 1-8-8M7.3 16.7a6.6 6.6 0 0 1 0-9.4M17.5 1.8c.5 3.1 1.1 3.8 4.2 4.3-3.1.5-3.7 1.1-4.2 4.2-.5-3.1-1.1-3.7-4.2-4.2 3.1-.5 3.7-1.2 4.2-4.3Z"/>
+      <svg class="stscdev-moon-art" viewBox="0 0 64 64" focusable="false" aria-hidden="true">
+        <defs>
+          <radialGradient id="stscdev_opal" cx=".26" cy=".22" r=".82">
+            <stop stop-color="#efffff"/>
+            <stop offset=".29" stop-color="#99e6ff"/>
+            <stop offset=".57" stop-color="#579ffc"/>
+            <stop offset=".86" stop-color="#3365da"/>
+            <stop offset="1" stop-color="#829eff"/>
+          </radialGradient>
+          <linearGradient id="stscdev_honey" x2=".45" y2="1">
+            <stop stop-color="#fffce1"/>
+            <stop offset=".46" stop-color="#ffe782"/>
+            <stop offset="1" stop-color="#ff9b33"/>
+          </linearGradient>
+        </defs>
+        <path d="M29 5.4A26.8 26.8 0 1 0 58.2 36c.25-2-1.58-2.5-2.9-1.4C43.4 45 24.2 37.9 23 22.1c-.44-5.7 2.1-11 6.8-14.5 1-.8.6-2.3-.8-2.2Z" fill="url(#stscdev_opal)" stroke="#3463bd" stroke-width="1.35"/>
+        <path d="M7.8 29A24 24 0 0 1 24.5 9.2M8 34l.5 2.8" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20.6 15.8C15.4 35 36.2 48.1 51.9 39.6 34 54 10.7 35.5 20.6 15.8Z" fill="#2259cb" opacity=".58"/>
+        <path d="M12.7 47.4Q34 67 55.6 38.8C49.1 60.4 24 64.3 12.7 47.4Z" fill="#bdeaff" opacity=".64"/>
+        <path d="M42 7.4Q43 4 44 7.4C45.6 15 47.3 17 54.5 19Q58 20 54.5 21C47.3 23 45.6 25 44 32.6Q43 36 42 32.6C40.4 25 38.7 23 31.5 21Q28 20 31.5 19C38.7 17 40.4 15 42 7.4Z" fill="url(#stscdev_honey)" stroke="#d88a29" stroke-width="1.3"/>
+        <path d="M43 10Q42 19 34 20L43 21Z" fill="#fff"/>
+        <path d="M56 2.2Q57 7 60.9 7.6 56.8 8.4 56 13 55 8.5 51 7.6 55 7 56 2.2Z" fill="#7ad9ff" stroke="#3978c9" stroke-width=".95"/>
       </svg>
     </span>
     <span id="stscdev_floating_badge" class="stscdev-floating-badge stscdev-hidden">!</span>
@@ -67,6 +107,15 @@
 <!-- 悬浮面板独立挂在 body 下，不再放在 50px 的可拖动按钮容器中，避免移动端被父容器压缩成细线。 -->
 <div id="stscdev_floating_panel" class="stscdev-floating-panel stscdev-hidden" role="dialog" aria-label="最新一轮自检" tabindex="-1" aria-hidden="true">
   <div class="stscdev-floating-header">
+    <svg class="stscdev-sky" viewBox="0 0 150 52" aria-hidden="true" focusable="false">
+      <path d="M0 52Q81 45 150 6" fill="none" stroke="white" stroke-dasharray="2 3"/>
+      <path d="M25 19 64 30 93 9 129 18" fill="none" stroke="#88b8f3"/>
+      <g fill="#6ba3ef" stroke="white">
+        <circle cx="25" cy="19" r="2.5"/><circle cx="93" cy="9" r="3"/><circle cx="129" cy="18" r="2.5"/>
+      </g>
+      <path fill="white" d="M64 19Q66 29 75 30 66 32 64 41 62 32 53 30 62 29 64 19Z"/>
+      <path fill="#ffc353" stroke="white" d="M106 24Q107 30 113 31 107 32 106 38 105 32 99 31 105 30 106 24Z"/>
+    </svg>
     <div>
       <div id="stscdev_floating_title" class="stscdev-floating-title">最新一轮自检</div>
       <div id="stscdev_floating_subtitle" class="stscdev-muted"></div>

@@ -1003,10 +1003,10 @@ test('empty floating instructions stay disabled and instruction names remain esc
     assert.equal(app.run("setInstructionActivation('empty', 'always')"), false);
 });
 
-test('version/identity are DEV v0.4.22-beta.9; release metadata and UI stay in sync', () => {
+test('version/identity are DEV v0.4.22-beta.10; release metadata and UI stay in sync', () => {
     const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
     const release = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
-    assert.equal(manifest.version, '0.4.22-beta.9');
+    assert.equal(manifest.version, '0.4.22-beta.10');
     assert.equal(release.version, manifest.version);
     assert.equal(manifest.homePage, 'https://github.com/chenxyeah/SillyTavern-Self-Check-Dev');
     const app = plugin();
@@ -2893,7 +2893,10 @@ test('the DEV interface uses its own colors and its launcher reuses the header a
     assert.doesNotMatch(css, /--SmartTheme/i);
     const headerPath = markup.match(/id="stscdev_moon_star" d="([^"]+)"/)?.[1];
     const launcher = markup.match(/<button id="stscdev_floating_button"[\s\S]*?<\/button>/)?.[0];
-    assert.ok(headerPath && launcher?.includes('<path d="' + headerPath + '"'), 'inline the entire path; host sanitization removes SVG use elements');
+    assert.ok(headerPath && launcher?.includes('<path d="' + headerPath + '"'), 'draw the moon inline; the host removes SVG use elements');
+    assert.match(launcher, /<radialGradient id="stscdev_opal"/);
+    assert.match(css, /\.stscdev-moon-art\s*\{[^}]*filter: drop-shadow/);
+    assert.match(css, /\.stscdev-floating-icon\s*\{[^}]*background: transparent;[^}]*box-shadow: none;/);
     assert.doesNotMatch(launcher, /<use\b/);
     assert.match(css, /\.stscdev-floating-icon\s*\{[^}]*opacity: var\(--stscdev-idle-opacity/);
 });

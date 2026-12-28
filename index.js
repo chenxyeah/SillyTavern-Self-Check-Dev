@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.9';
+const STSC_VERSION = '0.4.22-beta.10';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -51,10 +51,10 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-12-28',
-    title: '更醒目的星月悬浮按钮（测试版）',
+    title: '无框星月与晴空星轨（测试版）',
     changes: Object.freeze([
-        '修复酒馆过滤图标引用后按钮完全透明的问题。星月改为独立绘制，增加浅色底、描边和轻阴影，静置时默认不透明度提高到 80%。',
-        '手机贴边时只收起一小部分，星月和提醒角标保持可见。',
+        '悬浮入口去掉方形底板，改为有高光和投影的蓝色月牙与金色星芒。保留原有点击范围、拖动及透明度设置。',
+        '保留原排版，在晴空蓝主题中细化页头、导航、卡片、状态图标和浮窗问答。',
     ]),
 });
 
@@ -1445,7 +1445,7 @@ function applyFloatingAppearance(settings = getUiSettings()) {
     panel.dataset.floatingStyle = style;
     panel.style.setProperty('--stscdev-floating-preferred-width', `${Math.round(width)}px`);
     panel.style.setProperty('--stscdev-floating-preferred-height', `${Math.round(height)}px`);
-    const iconPadding = Math.round(buttonSize * 0.15);
+    const iconPadding = Math.round(buttonSize * 0.04);
     const badgeSize = Math.round(clampNumber(buttonSize * 0.38, 15, 19, 19));
     const badgeFontSize = Math.round(clampNumber(buttonSize * 0.24, 9, 12, 12));
     const badgeTop = Math.round(clampNumber(buttonSize * -0.08, -4, -3, -4));
@@ -1544,7 +1544,7 @@ function applyFloatingPosition(settings = getUiSettings()) {
 
     root.style.setProperty('--stscdev-safe-top', `${Math.round(topSafe)}px`);
     root.style.setProperty('--stscdev-safe-bottom', `${Math.round(bottomSafe)}px`);
-    root.style.setProperty('--stscdev-edge-tuck-offset', `${Math.round(size * 0.12 + margin)}px`);
+    root.style.setProperty('--stscdev-edge-tuck-offset', `${Math.round(size * 0.06 + margin)}px`);
     root.style.left = `${Math.round(left)}px`;
     root.style.right = 'auto';
     root.style.top = `${Math.round(top)}px`;
