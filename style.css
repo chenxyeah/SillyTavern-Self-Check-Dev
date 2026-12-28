@@ -1510,6 +1510,17 @@ body.stscdev-modal-open {
   margin-top: 10px;
 }
 
+.stscdev-reference-group { min-width: 0; border: 1px solid var(--stscdev-border); border-radius: 10px; overflow: hidden; }
+.stscdev-reference-group-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; background: var(--stscdev-panel-bg, rgba(128,128,128,.08)); }
+.stscdev-reference-group-toggle { flex: 1 1 160px; min-width: 0; text-align: left; overflow-wrap: anywhere; color: inherit; background: transparent; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+.stscdev-reference-group-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.stscdev-reference-group-content { display: grid; gap: 10px; padding: 10px; min-width: 0; }
+.stscdev-reference-group-content[hidden] { display: none; }
+.stscdev-reference-group-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 12px 10px; font-size: .9em; }
+.stscdev-reference-group-picker select { flex: 1 1 120px; min-width: 0; max-width: 100%; }
+.stscdev-reference-group-filter { margin: 12px 0; }
+.stscdev-reference-group-filter select { width: 100%; }
+
 .stscdev-reference-card {
   margin-top: 0;
   padding: 0;
@@ -1572,6 +1583,18 @@ body.stscdev-modal-open {
   margin: 0 !important;
   white-space: nowrap;
   font-size: 0.86rem;
+}
+
+.stscdev-reference-order-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.stscdev-reference-order-actions .menu_button {
+  min-height: 38px;
+  margin: 0;
 }
 
 .stscdev-reference-body {
@@ -1680,6 +1703,49 @@ body.stscdev-modal-open {
 .stscdev-preset-select {
   width: 100%;
   min-width: 0;
+}
+
+#stscdev_manager_overlay .stscdev-preset-controls > .select2-container {
+  width: 100% !important;
+  min-width: 0;
+}
+
+#stscdev_manager_overlay .stscdev-preset-search-selection {
+  min-height: 38px;
+  background: var(--stscdev-input);
+  border: 1px solid var(--stscdev-border);
+  color: var(--stscdev-text);
+}
+
+#stscdev_manager_overlay .stscdev-preset-search-selection .select2-selection__rendered {
+  color: var(--stscdev-text);
+  line-height: 36px;
+}
+
+#stscdev_manager_overlay .stscdev-preset-search-selection .select2-selection__arrow {
+  height: 100%;
+}
+
+#stscdev_manager_overlay .stscdev-preset-search-dropdown {
+  background: var(--stscdev-panel);
+  color: var(--stscdev-text);
+  border-color: var(--stscdev-border);
+}
+
+#stscdev_manager_overlay .stscdev-preset-search-dropdown .select2-search__field {
+  background: var(--stscdev-input);
+  color: var(--stscdev-text);
+  border: 1px solid var(--stscdev-border);
+  font-size: 16px;
+}
+
+#stscdev_manager_overlay .stscdev-preset-search-dropdown .select2-results__option--selected {
+  background: var(--stscdev-soft);
+}
+
+#stscdev_manager_overlay .stscdev-preset-search-dropdown .select2-results__option--highlighted {
+  background: color-mix(in srgb, var(--stscdev-accent) 45%, var(--stscdev-panel));
+  color: var(--stscdev-text);
 }
 
 .stscdev-preset-action-toolbar {
@@ -1808,6 +1874,22 @@ body.stscdev-modal-open {
   font-size: 0.78rem;
 }
 
+#stscdev_manager_overlay .stscdev-manager-instruction-mode {
+  flex: 0 0 112px;
+  width: 112px;
+  min-width: 0;
+  max-width: 42%;
+  margin: 0;
+  padding: 5px 4px;
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+#stscdev_manager_overlay .stscdev-manager-instruction-mode option {
+  color: var(--SmartThemeBodyColor, #ddd);
+  background: var(--SmartThemeBlurTintColor, #26282c);
+}
+
 .stscdev-instruction-mode-always {
   color: #8ee0a7;
 }
@@ -1882,6 +1964,46 @@ body.stscdev-modal-open {
   min-width: 126px !important;
   padding-block: 5px !important;
   font-size: 0.84rem;
+}
+
+/* 快捷指令状态：颜色用于辅助扫描，仍保留原生下拉框及明确文字。 */
+#stscdev_floating_panel .stscdev-floating-instruction-card {
+  --stscdev-mode-text: var(--stscdev-muted-text);
+  --stscdev-mode-bg: var(--stscdev-input);
+  --stscdev-mode-border: var(--stscdev-border);
+  border-left: 4px solid var(--stscdev-mode-border);
+}
+
+#stscdev_floating_panel .stscdev-floating-instruction-card[data-activation="always"] {
+  --stscdev-mode-text: #a5edbb;
+  --stscdev-mode-bg: #163c29;
+  --stscdev-mode-border: #63c78a;
+}
+
+#stscdev_floating_panel .stscdev-floating-instruction-card[data-activation="once"] {
+  --stscdev-mode-text: #ffda8a;
+  --stscdev-mode-bg: #463516;
+  --stscdev-mode-border: #e5b653;
+}
+
+#stscdev_floating_panel .stscdev-floating-instruction-mode {
+  min-height: 36px;
+  border: 1px solid var(--stscdev-mode-border) !important;
+  border-radius: 9px;
+  background: var(--stscdev-mode-bg) !important;
+  color: var(--stscdev-mode-text) !important;
+  font-weight: 700;
+  text-shadow: none !important;
+}
+
+#stscdev_floating_panel .stscdev-floating-instruction-mode:focus-visible {
+  outline: 2px solid var(--stscdev-accent);
+  outline-offset: 2px;
+}
+
+#stscdev_floating_panel .stscdev-floating-instruction-mode option {
+  background: var(--stscdev-input);
+  color: var(--stscdev-text);
 }
 
 .stscdev-floating-instruction-preview {
@@ -2008,6 +2130,10 @@ body.stscdev-modal-open {
   .stscdev-reference-danger-row {
     justify-content: flex-end;
   }
+
+  .stscdev-reference-action-toolbar {
+    flex-wrap: wrap;
+  }
 }
 
 
@@ -2094,8 +2220,10 @@ body.stscdev-modal-open {
 #stscdev_extensions_menu_button .stscdev-menu-update-badge {
   flex: 0 0 auto;
   margin-left: auto;
-  padding: 2px 7px;
-  border-radius: 999px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
   background: var(--stscdev-danger, #e05454);
   color: #fff;
   font-size: 0.72rem;
@@ -2147,6 +2275,33 @@ body.stscdev-modal-open {
 .stscdev-log-item.is-warning { border-left-color: #e2a93b; }
 .stscdev-log-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
 .stscdev-log-head time { color: var(--stscdev-muted); font-size: 12px; }
+.stscdev-log-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.stscdev-log-actions .menu_button { width: auto; }
+.stscdev-error-help { min-width: 0; }
+.stscdev-error-help-search { position: sticky; top: 0; z-index: 1; padding: 8px 0; background: var(--stscdev-panel, #222); border-bottom: 1px solid var(--stscdev-border); }
+.stscdev-error-help-search label { display: block; font-weight: 700; margin-bottom: 7px; }
+.stscdev-error-help-search input { width: 100%; min-width: 0; margin-bottom: 7px; }
+.stscdev-help-notice { margin: 12px 0; padding: 10px; border: 1px solid var(--stscdev-border); border-radius: 8px; line-height: 1.6; }
+.stscdev-help-notes { margin: 12px 0; }
+.stscdev-help-notes summary { cursor: pointer; }
+.stscdev-help-notes p { line-height: 1.65; }
+.stscdev-error-help-card { margin: 12px 0; border: 1px solid var(--stscdev-border); border-radius: 10px; overflow-wrap: anywhere; }
+.stscdev-error-help-card summary { cursor: pointer; padding: 12px; line-height: 1.6; }
+.stscdev-help-number { display: inline-block; margin-right: 8px; font-weight: 700; color: var(--stscdev-muted); }
+.stscdev-error-help-card dl { margin: 0; padding: 0 14px 14px; }
+.stscdev-error-help-card dt { margin-top: 12px; font-weight: 700; }
+.stscdev-error-help-card dd { margin: 5px 0 0; line-height: 1.75; white-space: pre-wrap; }
+
+/* Reference plans share the dialog scroll container, without parent scroll locks. */
+.stscdev-reference-plans { min-width: 0; }
+.stscdev-reference-plans .stscdev-field { margin: 12px 0; }
+.stscdev-reference-plans .stscdev-toolbar { flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+.stscdev-plan-entries { display: flex; flex-direction: column; gap: 9px; margin: 12px 0; }
+.stscdev-plan-entry { min-width: 0; padding: 11px; border: 1px solid var(--stscdev-border); border-radius: 10px; }
+.stscdev-plan-entry > b { display: block; overflow-wrap: anywhere; margin-bottom: 8px; }
+.stscdev-plan-entry-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.stscdev-plan-entry-controls .checkbox_label { margin: 0; }
+.stscdev-reference-plans .menu_button { white-space: normal; }
 
 .stscdev-batch-reference-tools {
   display: flex;
@@ -2178,6 +2333,14 @@ body.stscdev-modal-open {
 
 .stscdev-batch-reference-item:hover {
   border-color: color-mix(in srgb, var(--stscdev-accent) 45%, var(--stscdev-border));
+}
+
+[data-reference-source-row][hidden] {
+  display: none;
+}
+
+.stscdev-reference-source-preview {
+  white-space: pre-wrap;
 }
 
 .stscdev-batch-reference-item input {
