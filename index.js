@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.8';
+const STSC_VERSION = '0.4.22-beta.9';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -51,11 +51,10 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-12-28',
-    title: '晴空蓝与星月悬浮按钮（测试版）',
+    title: '更醒目的星月悬浮按钮（测试版）',
     changes: Object.freeze([
-        '默认使用独立的晴空蓝配色，不再读取酒馆主题颜色，保留五种自选配色。',
-        '当前生效内容用行列分隔，单独显示本轮启用的快捷指令。',
-        '悬浮按钮改为星月图标。默认静置时为 42% 不透明度，悬停、触摸、拖动或键盘选中时清晰显示。',
+        '修复酒馆过滤图标引用后按钮完全透明的问题。星月改为独立绘制，增加浅色底、描边和轻阴影，静置时默认不透明度提高到 80%。',
+        '手机贴边时只收起一小部分，星月和提醒角标保持可见。',
     ]),
 });
 
@@ -184,7 +183,7 @@ const DEFAULT_SETTINGS = Object.freeze({
         theme: 'default',
         floatingEnabled: false,
         floatingStyle: 'theme',
-        floatingOpacity: 0.42,
+        floatingOpacity: 0.8,
         floatingButtonSize: 50,
         floatingWidth: 360,
         floatingHeight: 480,
@@ -203,7 +202,7 @@ const DEFAULT_SETTINGS = Object.freeze({
         apiProfilesV1: false,
         chatDepthInjectionV1: false,
         compactFloatingV1: false,
-        idleIconV1: false,
+        raisedIconV1: false,
     },
     updateNotice: {
         enabled: true,
@@ -519,10 +518,11 @@ function normalizeSettings() {
     delete settings.appearance.floatingPosition.side;
 
     let settingsMigrated = compactedLegacyLogs || resetTheme;
-    if (!settings.migrations.idleIconV1) {
-        // Only replace the previous default background opacity, not a custom setting.
-        if (settings.appearance.floatingOpacity === 0.94) settings.appearance.floatingOpacity = DEFAULT_SETTINGS.appearance.floatingOpacity;
-        settings.migrations.idleIconV1 = true;
+    if (!settings.migrations.raisedIconV1) {
+        // Beta.8 marked its 42% default; earlier builds used 94%.
+        const previousDefault = settings.migrations.idleIconV1 ? 0.42 : 0.94;
+        if (settings.appearance.floatingOpacity === previousDefault) settings.appearance.floatingOpacity = DEFAULT_SETTINGS.appearance.floatingOpacity;
+        settings.migrations.raisedIconV1 = true;
         settingsMigrated = true;
     }
     if (!settings.migrations.compactFloatingV1) {
@@ -1445,7 +1445,7 @@ function applyFloatingAppearance(settings = getUiSettings()) {
     panel.dataset.floatingStyle = style;
     panel.style.setProperty('--stscdev-floating-preferred-width', `${Math.round(width)}px`);
     panel.style.setProperty('--stscdev-floating-preferred-height', `${Math.round(height)}px`);
-    const iconPadding = Math.round(buttonSize * 0.07);
+    const iconPadding = Math.round(buttonSize * 0.15);
     const badgeSize = Math.round(clampNumber(buttonSize * 0.38, 15, 19, 19));
     const badgeFontSize = Math.round(clampNumber(buttonSize * 0.24, 9, 12, 12));
     const badgeTop = Math.round(clampNumber(buttonSize * -0.08, -4, -3, -4));
@@ -1544,7 +1544,7 @@ function applyFloatingPosition(settings = getUiSettings()) {
 
     root.style.setProperty('--stscdev-safe-top', `${Math.round(topSafe)}px`);
     root.style.setProperty('--stscdev-safe-bottom', `${Math.round(bottomSafe)}px`);
-    root.style.setProperty('--stscdev-edge-tuck-offset', `${Math.round(size / 2 + margin)}px`);
+    root.style.setProperty('--stscdev-edge-tuck-offset', `${Math.round(size * 0.12 + margin)}px`);
     root.style.left = `${Math.round(left)}px`;
     root.style.right = 'auto';
     root.style.top = `${Math.round(top)}px`;
@@ -4596,7 +4596,7 @@ function renderAppearanceTab() {
             <div class="stscdev-floating-customizer">
                 <div class="stscdev-field"><label>样式</label><select id="stscdev_floating_style" class="text_pole"><option value="theme" ${settings.appearance.floatingStyle === 'theme' ? 'selected' : ''}>跟随插件主题</option><option value="glass" ${settings.appearance.floatingStyle === 'glass' ? 'selected' : ''}>磨砂玻璃</option><option value="solid" ${settings.appearance.floatingStyle === 'solid' ? 'selected' : ''}>纯色卡片</option><option value="minimal" ${settings.appearance.floatingStyle === 'minimal' ? 'selected' : ''}>轻量极简</option></select></div>
                 <div class="stscdev-field stscdev-range-field"><label>宽度 <span id="stscdev_floating_width_value">${Math.round(settings.appearance.floatingWidth)}px</span></label><input id="stscdev_floating_width" type="range" min="300" max="680" step="10" value="${Math.round(settings.appearance.floatingWidth)}"></div>
-                <div class="stscdev-field stscdev-range-field"><div class="stscdev-help-label-row"><label>高度 <span id="stscdev_floating_height_value">${Math.round(settings.appearance.floatingHeight)}px</span></label> ${uiHelp("移动端悬浮窗", `<p>移动端会自动限制在安全区域内；悬浮按钮拖到左右边缘后会收纳一半，按钮位置会持续保存。</p>`)}</div><input id="stscdev_floating_height" type="range" min="300" max="820" step="10" value="${Math.round(settings.appearance.floatingHeight)}"></div>
+                <div class="stscdev-field stscdev-range-field"><div class="stscdev-help-label-row"><label>高度 <span id="stscdev_floating_height_value">${Math.round(settings.appearance.floatingHeight)}px</span></label> ${uiHelp("移动端悬浮窗", `<p>移动端会自动限制在安全区域内；悬浮按钮拖到左右边缘后仅收起一小部分，按钮位置会持续保存。</p>`)}</div><input id="stscdev_floating_height" type="range" min="300" max="820" step="10" value="${Math.round(settings.appearance.floatingHeight)}"></div>
             </div>
 
         </div>`);
