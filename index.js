@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.7';
+const STSC_VERSION = '0.4.22-beta.8';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -51,11 +51,11 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-12-28',
-    title: '界面细节优化（测试版）',
+    title: '晴空蓝与星月悬浮按钮（测试版）',
     changes: Object.freeze([
-        '保留原有布局、跟随酒馆的配色和自选主题，统一页签线条图标与选中标记。',
-        '减淡多层边框，统一按钮和表单样式，突出待保存的更改。',
-        '优化悬浮窗、快捷指令状态与窄屏显示，不改变自检或 API 调用。',
+        '默认使用独立的晴空蓝配色，不再读取酒馆主题颜色，保留五种自选配色。',
+        '当前生效内容用行列分隔，单独显示本轮启用的快捷指令。',
+        '悬浮按钮改为星月图标。默认静置时为 42% 不透明度，悬停、触摸、拖动或键盘选中时清晰显示。',
     ]),
 });
 
@@ -107,6 +107,11 @@ const API_PROFILE_FIELDS = Object.freeze([
 ]);
 
 const ACTION_ICON_PATHS = Object.freeze({
+    character: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4.5 21v-1a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6v1',
+    mode: 'M3 12h4l3-8 4 16 3-8h4',
+    preset: 'M9 5H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-2M9 3h6v4H9zM8 14l2.5 2.5L16 11',
+    references: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+    instruction: 'M13.5 2 4 13h7l-.5 9L20 10h-7z',
     up: 'M12 20V4m-7 7 7-7 7 7',
     down: 'M12 4v16m-7-7 7 7 7-7',
     plus: 'M12 4v16M4 12h16',
@@ -122,7 +127,7 @@ function actionIcon(name) {
 }
 
 const STSC_THEMES = Object.freeze([
-    { id: 'default', name: '默认：跟随酒馆' },
+    { id: 'default', name: '默认：晴空蓝' },
     { id: 'rose', name: '樱雾粉' },
     { id: 'blue', name: '月光蓝' },
     { id: 'mint', name: '青瓷绿' },
@@ -179,7 +184,7 @@ const DEFAULT_SETTINGS = Object.freeze({
         theme: 'default',
         floatingEnabled: false,
         floatingStyle: 'theme',
-        floatingOpacity: 0.94,
+        floatingOpacity: 0.42,
         floatingButtonSize: 50,
         floatingWidth: 360,
         floatingHeight: 480,
@@ -198,6 +203,7 @@ const DEFAULT_SETTINGS = Object.freeze({
         apiProfilesV1: false,
         chatDepthInjectionV1: false,
         compactFloatingV1: false,
+        idleIconV1: false,
     },
     updateNotice: {
         enabled: true,
@@ -493,8 +499,7 @@ function normalizeSettings() {
     if (resetTheme) settings.appearance.theme = DEFAULT_SETTINGS.appearance.theme;
     settings.appearance.floatingEnabled = Boolean(settings.appearance.floatingEnabled);
     settings.appearance.floatingStyle = ['theme', 'glass', 'solid', 'minimal'].includes(settings.appearance.floatingStyle) ? settings.appearance.floatingStyle : 'theme';
-    // v0.2.4 起该字段表示悬浮按钮背景透明度，不再控制悬浮面板整体。
-    settings.appearance.floatingOpacity = clampNumber(settings.appearance.floatingOpacity, 0.1, 1, 0.94);
+    settings.appearance.floatingOpacity = clampNumber(settings.appearance.floatingOpacity, 0.1, 1, DEFAULT_SETTINGS.appearance.floatingOpacity);
     // v0.3.4：悬浮按钮大小可在 34px 到原始 50px 之间自由调整。
     settings.appearance.floatingButtonSize = clampNumber(settings.appearance.floatingButtonSize, 34, 50, 50);
     settings.appearance.floatingWidth = clampNumber(settings.appearance.floatingWidth, 300, 680, DEFAULT_SETTINGS.appearance.floatingWidth);
@@ -514,6 +519,12 @@ function normalizeSettings() {
     delete settings.appearance.floatingPosition.side;
 
     let settingsMigrated = compactedLegacyLogs || resetTheme;
+    if (!settings.migrations.idleIconV1) {
+        // Only replace the previous default background opacity, not a custom setting.
+        if (settings.appearance.floatingOpacity === 0.94) settings.appearance.floatingOpacity = DEFAULT_SETTINGS.appearance.floatingOpacity;
+        settings.migrations.idleIconV1 = true;
+        settingsMigrated = true;
+    }
     if (!settings.migrations.compactFloatingV1) {
         if (settings.appearance.floatingWidth === 420) settings.appearance.floatingWidth = 360;
         if (settings.appearance.floatingHeight === 640) settings.appearance.floatingHeight = 480;
@@ -1422,7 +1433,7 @@ function applyTheme(settings = getUiSettings()) {
 function applyFloatingAppearance(settings = getUiSettings()) {
     const appearance = settings?.appearance || DEFAULT_SETTINGS.appearance;
     const style = ['theme', 'glass', 'solid', 'minimal'].includes(appearance.floatingStyle) ? appearance.floatingStyle : 'theme';
-    const buttonOpacity = clampNumber(appearance.floatingOpacity, 0.1, 1, 0.94);
+    const buttonOpacity = clampNumber(appearance.floatingOpacity, 0.1, 1, DEFAULT_SETTINGS.appearance.floatingOpacity);
     const buttonSize = clampNumber(appearance.floatingButtonSize, 34, 50, 50);
     const width = clampNumber(appearance.floatingWidth, 300, 680, DEFAULT_SETTINGS.appearance.floatingWidth);
     const height = clampNumber(appearance.floatingHeight, 300, 820, DEFAULT_SETTINGS.appearance.floatingHeight);
@@ -1434,7 +1445,7 @@ function applyFloatingAppearance(settings = getUiSettings()) {
     panel.dataset.floatingStyle = style;
     panel.style.setProperty('--stscdev-floating-preferred-width', `${Math.round(width)}px`);
     panel.style.setProperty('--stscdev-floating-preferred-height', `${Math.round(height)}px`);
-    const iconPadding = Math.round(clampNumber(buttonSize * 0.16, 5, 8, 8));
+    const iconPadding = Math.round(buttonSize * 0.07);
     const badgeSize = Math.round(clampNumber(buttonSize * 0.38, 15, 19, 19));
     const badgeFontSize = Math.round(clampNumber(buttonSize * 0.24, 9, 12, 12));
     const badgeTop = Math.round(clampNumber(buttonSize * -0.08, -4, -3, -4));
@@ -1445,7 +1456,7 @@ function applyFloatingAppearance(settings = getUiSettings()) {
     root?.style?.setProperty('--stscdev-floating-badge-font-size', `${badgeFontSize}px`);
     root?.style?.setProperty('--stscdev-floating-badge-top', `${badgeTop}px`);
     root?.style?.setProperty('--stscdev-floating-badge-right', `${badgeRight}px`);
-    button?.style?.setProperty('--stscdev-floating-button-opacity-percent', `${Math.round(buttonOpacity * 100)}%`);
+    button?.style?.setProperty('--stscdev-idle-opacity', String(buttonOpacity));
 
     $('#stscdev_floating_opacity_value').text(`${Math.round(buttonOpacity * 100)}%`);
     $('#stscdev_floating_button_size_value').text(`${Math.round(buttonSize)}px`);
@@ -3636,15 +3647,15 @@ function renderStatusTab() {
         : '<div class="stscdev-muted">当前没有启用快捷指令。</div>';
 
     $('#stscdev_tab_status').html(`
-        <div class="stscdev-section">
+        <div class="stscdev-section stscdev-overview">
             <div class="stscdev-section-title">当前生效内容</div>
             <dl class="stscdev-overview-grid">
-                <div><dt>当前角色</dt><dd>${escapeHtml(summary.entity.name)}</dd></div>
-                <div><dt>生成模式</dt><dd>${escapeHtml(generationModeLabel(settings.mode, true))}</dd></div>
-                <div><dt>自检预设</dt><dd>${escapeHtml(summary.presetText)}</dd></div>
-                <div><dt>参考资料</dt><dd>${summary.refs.length ? summary.refs.map(x => escapeHtml(x.name)).join('、') : '无'}</dd></div>
+                <div><dt>${actionIcon('character')}当前角色</dt><dd>${escapeHtml(summary.entity.name)}</dd></div>
+                <div><dt>${actionIcon('mode')}生成模式</dt><dd>${escapeHtml(generationModeLabel(settings.mode, true))}</dd></div>
+                <div><dt>${actionIcon('preset')}自检预设</dt><dd>${escapeHtml(summary.presetText)}</dd></div>
+                <div><dt>${actionIcon('references')}参考资料</dt><dd>${summary.refs.length ? summary.refs.map(x => escapeHtml(x.name)).join('、') : '无'}</dd></div>
             </dl>
-            <div class="stscdev-section-title" style="margin-top:12px">当前启用的快捷指令</div>
+            <div class="stscdev-overview-instructions">${actionIcon('instruction')}当前启用的快捷指令</div>
             ${tempPills}
         </div>
         <div class="stscdev-section">
@@ -4576,7 +4587,7 @@ function renderAppearanceTab() {
             <div class="stscdev-section-title">悬浮按钮</div>
             <label class="checkbox_label"><span class="stscdev-signal ${settings.appearance.floatingEnabled ? 'is-on' : 'is-off'}"></span><input id="stscdev_floating_enabled" type="checkbox" ${settings.appearance.floatingEnabled ? 'checked' : ''}> 显示悬浮按钮</label>
             <div class="stscdev-floating-customizer">
-                <div class="stscdev-field stscdev-range-field"><label>透明度 <span id="stscdev_floating_opacity_value">${Math.round(settings.appearance.floatingOpacity * 100)}%</span></label><input id="stscdev_floating_opacity" type="range" min="10" max="100" step="1" value="${Math.round(settings.appearance.floatingOpacity * 100)}"></div>
+                <div class="stscdev-field stscdev-range-field"><div class="stscdev-help-label-row"><label for="stscdev_floating_opacity">静置时不透明度 <span id="stscdev_floating_opacity_value">${Math.round(settings.appearance.floatingOpacity * 100)}%</span></label>${uiHelp('悬浮图标', '<p>数值越低，平时的图标越淡。鼠标悬停、按住、拖动或用键盘选中时，图标会完全显现。不会改变已打开的悬浮窗或提醒角标。</p>')}</div><input id="stscdev_floating_opacity" type="range" min="10" max="100" step="1" value="${Math.round(settings.appearance.floatingOpacity * 100)}"></div>
                 <div class="stscdev-field stscdev-range-field"><label>按钮大小 <span id="stscdev_floating_button_size_value">${Math.round(settings.appearance.floatingButtonSize)}px</span></label><input id="stscdev_floating_button_size" type="range" min="34" max="50" step="2" value="${Math.round(settings.appearance.floatingButtonSize)}"></div>
             </div>
         </div>
@@ -6218,7 +6229,7 @@ function bindUiEvents() {
         layoutFloatingPanel();
     });
     $('#stscdev_manager_overlay').on('input change', '#stscdev_floating_opacity', function () {
-        getUiSettings().appearance.floatingOpacity = clampNumber(Number(this.value) / 100, 0.1, 1, 0.94);
+        getUiSettings().appearance.floatingOpacity = clampNumber(Number(this.value) / 100, 0.1, 1, DEFAULT_SETTINGS.appearance.floatingOpacity);
         $('#stscdev_floating_opacity_value').text(`${Math.round(getUiSettings().appearance.floatingOpacity * 100)}%`);
         markDirty();
         applyFloatingAppearance(getUiSettings());

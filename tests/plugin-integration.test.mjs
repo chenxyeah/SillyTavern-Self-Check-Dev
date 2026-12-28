@@ -1003,10 +1003,10 @@ test('empty floating instructions stay disabled and instruction names remain esc
     assert.equal(app.run("setInstructionActivation('empty', 'always')"), false);
 });
 
-test('version/identity are DEV v0.4.22-beta.7; release metadata and UI stay in sync', () => {
+test('version/identity are DEV v0.4.22-beta.8; release metadata and UI stay in sync', () => {
     const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
     const release = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
-    assert.equal(manifest.version, '0.4.22-beta.7');
+    assert.equal(manifest.version, '0.4.22-beta.8');
     assert.equal(release.version, manifest.version);
     assert.equal(manifest.homePage, 'https://github.com/chenxyeah/SillyTavern-Self-Check-Dev');
     const app = plugin();
@@ -2844,7 +2844,7 @@ test('help buttons are siblings of labels, never implicitly activated by a whole
     assert.match(markup,/id="stscdev_update_notices_enabled"/);
 });
 
-test('DEV follows the host by default and retires the forced beta.4/5 palette once', () => {
+test('DEV uses its independent light palette by default and retires the forced beta.4/5 palette once', () => {
     const app=plugin();
     assert.equal(app.run('normalizeSettings().appearance.theme'),'default');
     app.run(`const saved=ctx().extensionSettings[STSC_MODULE];
@@ -2874,7 +2874,8 @@ test('theme selection preview in the draft; save and discard keep their existing
     const markup=app.html['#stscdev_tab_appearance'];
     assert.match(markup,/<select id="stscdev_theme" class="text_pole">/);
     assert.match(markup,/<option value="default" selected>/);
-    assert.match(markup,/跟随酒馆/);
+    assert.match(markup,/默认：晴空蓝/);
+    assert.doesNotMatch(markup,/跟随酒馆/);
     assert.doesNotMatch(markup,/data-theme-choice|nocturne/);
     app.event('change','#stscdev_theme','blue');
     assert.equal(app.run('getUiSettings().appearance.theme'),'blue');
@@ -2884,6 +2885,28 @@ test('theme selection preview in the draft; save and discard keep their existing
     app.event('change','#stscdev_theme','mint');app.run('commitEditDraft({notify:false})');
     assert.equal(app.run('normalizeSettings().appearance.theme'),'mint');
     assert.equal(app.requestBodies.length,0);
+});
+
+test('the DEV interface uses its own colors and its launcher reuses the header artwork', () => {
+    const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+    const markup = readFileSync(new URL('../settings.html', import.meta.url), 'utf8');
+    assert.doesNotMatch(css, /--SmartTheme/i);
+    assert.match(markup, /id="stscdev_moon_star"/);
+    assert.match(markup, /<use href="#stscdev_moon_star"/);
+    assert.match(css, /\.stscdev-floating-icon\s*\{[^}]*opacity: var\(--stscdev-idle-opacity/);
+});
+
+test('only the former default launcher opacity migrates and later custom choices survive', () => {
+    for (const [previous, expected] of [[0.94, 0.42], [0.32, 0.32], [1, 1]]) {
+        const app = plugin();
+        assert.equal(app.run('normalizeSettings().appearance.floatingOpacity'), 0.42);
+        app.scope.previousOpacity = previous;
+        app.run('const current=normalizeSettings();current.appearance.floatingOpacity=previousOpacity;current.migrations.idleIconV1=false;');
+        assert.equal(app.run('normalizeSettings().appearance.floatingOpacity'), expected);
+        app.run('normalizeSettings().appearance.floatingOpacity=0.94');
+        assert.equal(app.run('normalizeSettings().appearance.floatingOpacity'), 0.94);
+        assert.equal(app.requestBodies.length, 0);
+    }
 });
 
 test('compact floating defaults migrate old defaults once but preserve custom dimensions', () => {

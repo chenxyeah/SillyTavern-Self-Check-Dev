@@ -1,27 +1,36 @@
-:root {
-  --stscdev-accent: var(--SmartThemeQuoteColor, #8c76c8);
-  --stscdev-border: color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 16%, transparent);
-  --stscdev-panel: color-mix(in srgb, var(--SmartThemeBlurTintColor, #222) 94%, #111 6%);
-  --stscdev-card: color-mix(in srgb, var(--SmartThemeBlurTintColor, #222) 82%, transparent);
-  --stscdev-soft: color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 8%, transparent);
-  --stscdev-danger: #e05454;
-  --stscdev-warning: #d79a35;
-  --stscdev-success: #48a86a;
-  --stscdev-text: var(--SmartThemeBodyColor, #eee);
-  --stscdev-muted-text: color-mix(in srgb, var(--SmartThemeBodyColor, #eee) 72%, transparent);
-  --stscdev-input: color-mix(in srgb, var(--SmartThemeBlurTintColor, #222) 96%, #000 4%);
-  --stscdev-button: color-mix(in srgb, var(--SmartThemeBodyColor, #eee) 8%, transparent);
-  --stscdev-deep: color-mix(in srgb, #000 24%, transparent);
-  --stscdev-overlay: rgba(0, 0, 0, 0.64);
+/* Private color system. Nothing here reads or writes the host's theme. */
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_root, #stscdev_floating_panel, #stscdev_help_dialog) {
+  --stscdev-accent: #2466c2;
+  --stscdev-panel: #edf6ff;
+  --stscdev-card: #fff;
+  --stscdev-border: #bfd6ed;
+  --stscdev-text: #16365c;
+  --stscdev-muted-text: #496889;
+  --stscdev-soft: #e8f3ff;
+  --stscdev-input: #f8fbff;
+  --stscdev-button: #eff6ff;
+  --stscdev-deep: #e0eeff;
+  --stscdev-overlay: rgba(12, 37, 68, .42);
+  --stscdev-danger: #cd4053;
+  --stscdev-warning: #ad6612;
+  --stscdev-success: #128363;
+  --stscdev-hairline: color-mix(in srgb, var(--stscdev-border) 76%, transparent);
+  --stscdev-wash: color-mix(in srgb, var(--stscdev-accent) 10%, transparent);
+  --stscdev-highlight: color-mix(in srgb, var(--stscdev-accent) 62%, var(--stscdev-text));
+  --stscdev-surface: color-mix(in srgb, var(--stscdev-text) 3.5%, var(--stscdev-card));
+  --stscdev-alert: color-mix(in srgb, var(--stscdev-danger) 70%, var(--stscdev-text));
+  color: var(--stscdev-text);
+  color-scheme: dark;
+  text-shadow: none;
+  scrollbar-color: var(--stscdev-border) transparent;
 }
 
-/* Derived from the active host or the user's selected palette, including light themes. */
-:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel, #stscdev_help_dialog) {
-  --stscdev-hairline: color-mix(in srgb, var(--stscdev-border) 65%, transparent);
-  --stscdev-wash: color-mix(in srgb, var(--stscdev-accent) 10%, transparent);
-  --stscdev-highlight: color-mix(in srgb, var(--stscdev-accent) 52%, var(--stscdev-text));
-  --stscdev-surface: color-mix(in srgb, var(--stscdev-text) 3.5%, var(--stscdev-card));
-  --stscdev-alert: color-mix(in srgb, var(--stscdev-danger) 57%, var(--stscdev-text));
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_root, #stscdev_floating_panel, #stscdev_help_dialog):is([data-stscdev-theme="default"], :not([data-stscdev-theme])) {
+  color-scheme: light;
+  --stscdev-surface: #fff;
+  --stscdev-hairline: #d1e3f6;
+  --stscdev-wash: #dfedff;
+  --stscdev-highlight: #1f5db0;
 }
 
 body.stscdev-modal-open {
@@ -664,7 +673,7 @@ body.stscdev-modal-open {
 
 .stscdev-dialog-error {
   min-height: 1.3em;
-  color: #ff8585;
+  color: var(--stscdev-alert);
   font-size: 0.88rem;
   line-height: 1.4;
 }
@@ -870,29 +879,96 @@ body.stscdev-modal-open {
   --stscdev-overlay: rgba(10, 9, 7, 0.61);
 }
 
-/* 自定义配色下覆盖 ST 对输入框和按钮的全局着色，避免出现亮粉色长条。 */
-#stscdev_manager_overlay:not([data-stscdev-theme="default"]) :is(.text_pole, input[type="text"], input[type="number"], textarea, select),
-#stscdev_dialog_overlay:not([data-stscdev-theme="default"]) :is(.text_pole, input[type="text"], input[type="number"], textarea, select) {
+/* Host themes commonly paint shared labels, buttons and form fields. */
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel, #stscdev_help_dialog) * {
+  text-shadow: none !important;
+  accent-color: var(--stscdev-accent) !important;
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel, #stscdev_help_dialog) select {
+  appearance: auto;
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel) input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 4px;
+  border: 1px solid var(--stscdev-muted-text);
+  background: var(--stscdev-input);
+  box-shadow: none;
+  transform: none;
+  outline: none;
+  filter: none;
+  cursor: pointer;
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel) input[type="checkbox"]:checked {
+  background: var(--stscdev-accent);
+  border-color: var(--stscdev-accent);
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel) input[type="checkbox"]::before {
+  content: none;
+  transform-origin: center;
+  transform: rotate(45deg) translate(-1px, -1px);
+  width: 5px;
+  height: 9px;
+  border: solid var(--stscdev-panel);
+  border-width: 0 2px 2px 0;
+  box-sizing: content-box;
+  clip-path: none;
+  box-shadow: none;
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel) input[type="checkbox"]:checked::before { content: ""; }
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel) input[type="checkbox"]:disabled { opacity: .55; cursor: default; }
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel) input[type="checkbox"]:focus-visible { outline: 2px solid var(--stscdev-accent); outline-offset: 2px; }
+@media (forced-colors: active) {
+  :is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel) input[type="checkbox"] { appearance: auto; }
+}
+#stscdev_manager_overlay input[type="range"] {
+  appearance: auto;
+  height: 18px;
+  filter: none;
+  box-shadow: none;
+  background: transparent;
+}
+#stscdev_manager_overlay input[type="range"]::-webkit-slider-thumb {
+  appearance: auto;
+  border: 0;
+  background: var(--stscdev-accent);
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel, #stscdev_help_dialog) :is(label, .checkbox_label, button:not([class])) {
+  color: inherit;
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel, #stscdev_help_dialog) code {
+  color: var(--stscdev-highlight);
+  background: var(--stscdev-deep);
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_help_dialog) :is(.text_pole, input:not([type=checkbox], [type=range], [type=radio], [type=file]), textarea, select, .select2-search__field) {
   color: var(--stscdev-text) !important;
   background: var(--stscdev-input) !important;
   border: 1px solid var(--stscdev-border) !important;
   box-shadow: none !important;
+  caret-color: var(--stscdev-accent);
 }
-
-#stscdev_manager_overlay:not([data-stscdev-theme="default"]) :is(.text_pole, input[type="text"], input[type="number"], textarea, select):focus,
-#stscdev_dialog_overlay:not([data-stscdev-theme="default"]) :is(.text_pole, input[type="text"], input[type="number"], textarea, select):focus {
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay) :is(input, textarea)::placeholder {
+  color: var(--stscdev-muted-text);
+  opacity: .85;
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay) :is(.text_pole, input, textarea, select):focus {
   border-color: color-mix(in srgb, var(--stscdev-accent) 72%, transparent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--stscdev-accent) 14%, transparent) !important;
 }
 
-#stscdev_manager_overlay:not([data-stscdev-theme="default"]) option,
-#stscdev_dialog_overlay:not([data-stscdev-theme="default"]) option {
-  color: var(--stscdev-text);
-  background: #1c1c21;
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel) option {
+  color: var(--stscdev-text) !important;
+  background: var(--stscdev-panel) !important;
 }
 
 :is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_help_dialog, #stscdev_floating_panel) {
   & .menu_button {
+    filter: none !important;
     font-family: inherit;
     font-weight: 500;
     color: var(--stscdev-text) !important;
@@ -970,40 +1046,54 @@ body.stscdev-modal-open {
   transition: none;
 }
 
-.stscdev-floating-button {
+/* Retain the entire hit area. Only the artwork fades, never the notification badge. */
+#stscdev_floating_button {
   position: relative;
-  width: 48px;
-  height: 48px;
+  display: grid;
+  place-items: center;
   padding: 0 !important;
-  border: 1px solid color-mix(in srgb, var(--stscdev-accent) 55%, var(--stscdev-border));
-  border-radius: 50%;
-  background: var(--stscdev-panel);
-  color: inherit;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
   cursor: grab;
   touch-action: none;
-  backdrop-filter: blur(16px);
-  transition: border-color 150ms ease;
 }
 
-.stscdev-floating-button:hover {
-  border-color: var(--stscdev-accent);
+#stscdev_floating_button:focus-visible {
+  outline: 2px solid var(--stscdev-accent);
+  outline-offset: 2px;
+  border-radius: 10px;
 }
 
-.stscdev-floating-dragging .stscdev-floating-button {
-  cursor: grabbing;
-  border-color: var(--stscdev-accent);
-}
-
+.stscdev-floating-dragging #stscdev_floating_button { cursor: grabbing; }
 .stscdev-floating-icon {
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
-  font-size: 21px;
-  font-weight: 800;
-  color: var(--stscdev-accent);
+  box-sizing: border-box;
   pointer-events: none;
+  opacity: var(--stscdev-idle-opacity, .42);
+}
+#stscdev_floating_button .stscdev-mirror {
+  width: 100%;
+  height: 100%;
+  color: var(--stscdev-accent);
+  fill: color-mix(in srgb, var(--stscdev-accent) 14%, var(--stscdev-panel));
+  filter: drop-shadow(0 0 1px var(--stscdev-panel));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stscdev-floating-icon { transition: opacity .18s ease; }
+}
+@media (hover: hover) {
+  #stscdev_floating_button:hover .stscdev-floating-icon { opacity: 1; }
+}
+#stscdev_floating_button:is(:active, :focus-visible) .stscdev-floating-icon,
+.stscdev-floating-dragging .stscdev-floating-icon {
+  opacity: 1;
+  transition-duration: 0s;
 }
 
 .stscdev-floating-badge {
@@ -1213,15 +1303,6 @@ body.stscdev-modal-open {
   pointer-events: auto;
 }
 
-.stscdev-floating-button {
-  width: 50px;
-  height: 50px;
-  touch-action: none;
-}
-
-.stscdev-floating-icon {
-  padding: 8px;
-}
 
 .stscdev-floating-icon svg {
   display: block;
@@ -1975,8 +2056,8 @@ body.stscdev-modal-open {
 }
 
 #stscdev_manager_overlay .stscdev-manager-instruction-mode option {
-  color: var(--SmartThemeBodyColor, #ddd);
-  background: var(--SmartThemeBlurTintColor, #26282c);
+  color: var(--stscdev-text);
+  background: var(--stscdev-panel);
 }
 
 .stscdev-floating-tabs {
@@ -2253,13 +2334,8 @@ body.stscdev-modal-open {
 }
 
 #stscdev_floating_panel {
-  background: color-mix(in srgb, var(--stscdev-panel) 94%, transparent) !important;
+  background: var(--stscdev-panel) !important;
   transition: background 150ms ease, border-radius 150ms ease, box-shadow 150ms ease, backdrop-filter 150ms ease;
-}
-
-#stscdev_floating_button {
-  background: color-mix(in srgb, var(--stscdev-panel) var(--stscdev-floating-button-opacity-percent, 94%), transparent) !important;
-  transition: background 150ms ease, transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 #stscdev_floating_panel[data-floating-style="glass"] {
@@ -2336,12 +2412,12 @@ body.stscdev-modal-open {
 
 .stscdev-review-list { display: flex; flex-direction: column; gap: 9px; margin-top: 9px; }
 .stscdev-review-card { padding: 11px; border: 1px solid var(--stscdev-border); border-left: 4px solid #dca642; border-radius: 10px; background: color-mix(in srgb, var(--stscdev-panel) 90%, transparent); }
-.stscdev-review-type { color: #e8b64f; font-weight: 700; margin-bottom: 6px; }
+.stscdev-review-type { color: color-mix(in srgb, var(--stscdev-warning) 60%, var(--stscdev-text)); font-weight: 700; margin-bottom: 6px; }
 .stscdev-review-description { line-height: 1.55; }
 .stscdev-review-detail { margin-top: 7px; color: var(--stscdev-muted-text); line-height: 1.5; }
 .stscdev-review-select { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--stscdev-border); }
 .stscdev-review-note { padding: 9px; border-radius: 8px; background: var(--stscdev-soft); }
-.stscdev-review-ok { color: #55c985; }
+.stscdev-review-ok { color: color-mix(in srgb, var(--stscdev-success) 60%, var(--stscdev-text)); }
 
 .stscdev-header-log-button { position: relative; white-space: nowrap; }
 .stscdev-header-dot { display: none; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border: 2px solid var(--stscdev-panel); border-radius: 50%; background: #ef4444; box-sizing: content-box; }
@@ -2371,7 +2447,7 @@ body.stscdev-modal-open {
 .stscdev-help-notes p { line-height: 1.65; }
 .stscdev-error-help-card { margin: 12px 0; border: 1px solid var(--stscdev-border); border-radius: 10px; overflow-wrap: anywhere; }
 .stscdev-error-help-card summary { cursor: pointer; padding: 12px; line-height: 1.6; }
-.stscdev-help-number { display: inline-block; margin-right: 8px; font-weight: 700; color: var(--stscdev-muted); }
+.stscdev-help-number { display: inline-block; margin-right: 8px; font-weight: 700; color: var(--stscdev-muted-text); }
 .stscdev-error-help-card dl { margin: 0; padding: 0 14px 14px; }
 .stscdev-error-help-card dt { margin-top: 12px; font-weight: 700; }
 .stscdev-error-help-card dd { margin: 5px 0 0; line-height: 1.75; white-space: pre-wrap; }
@@ -2446,7 +2522,7 @@ body.stscdev-modal-open {
 }
 
 .stscdev-batch-reference-main > span {
-  color: var(--stscdev-muted);
+  color: var(--stscdev-muted-text);
   font-size: 12px;
 }
 
@@ -2476,7 +2552,7 @@ body.stscdev-modal-open {
 }
 
 .stscdev-update-kicker {
-  color: var(--stscdev-muted);
+  color: var(--stscdev-muted-text);
   font-size: 12px;
   line-height: 1.2;
 }
@@ -2593,7 +2669,7 @@ body.stscdev-modal-open {
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px dashed color-mix(in srgb, currentColor 42%, transparent);
-    background: color-mix(in srgb, var(--SmartThemeQuoteColor, #a67c52) 12%, transparent);
+    background: var(--stscdev-wash);
     line-height: 1.6;
 }
 
@@ -2615,11 +2691,11 @@ body.stscdev-modal-open {
 }
 
 .stscdev-model-status-success {
-    color: color-mix(in srgb, #74d99f 78%, currentColor);
+    color: color-mix(in srgb, var(--stscdev-success) 54%, var(--stscdev-text));
 }
 
 .stscdev-model-status-error {
-    color: #ff8585;
+    color: var(--stscdev-alert);
 }
 
 .stscdev-field-disabled {
@@ -2629,10 +2705,10 @@ body.stscdev-modal-open {
 .stscdev-dual-branch-card,
 .stscdev-dual-library-note,
 .stscdev-dual-regex-note {
-    border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #888) 52%, transparent);
+    border: 1px solid var(--stscdev-border);
     border-radius: 12px;
     padding: 11px 12px;
-    background: color-mix(in srgb, var(--SmartThemeBlurTintColor, #222) 14%, transparent);
+    background: var(--stscdev-card);
 }
 
 .stscdev-strong-checkbox {
@@ -2653,7 +2729,7 @@ body.stscdev-modal-open {
     min-width: 0;
     padding: 9px 10px;
     border-radius: 9px;
-    border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, #888) 35%, transparent);
+    border: 1px solid var(--stscdev-hairline);
     opacity: 0.68;
     line-height: 1.5;
 }
@@ -2674,13 +2750,13 @@ body.stscdev-modal-open {
 
 .stscdev-dual-regex-note {
     border-style: dashed;
-    background: color-mix(in srgb, var(--SmartThemeQuoteColor, #a67c52) 9%, transparent);
+    background: var(--stscdev-wash);
 }
 
 .stscdev-dual-api-section code {
     padding: 1px 4px;
     border-radius: 4px;
-    background: color-mix(in srgb, var(--SmartThemeBlurTintColor, #222) 35%, transparent);
+    background: var(--stscdev-deep);
 }
 
 @media (max-width: 700px) {
@@ -2702,7 +2778,60 @@ body.stscdev-modal-open {
     }
 }
 
-/* DEV layout pass: inherited theme tokens, no new palette or saved appearance changes. */
+/* 晴空蓝 — ice blue chrome, white paper and blue ink. */
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-manager-header {
+  background: linear-gradient(110deg, #d9edff, #edf7ff 72%, #e2f0ff);
+  border-bottom-color: var(--stscdev-hairline);
+}
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-manager-title { color: #12396a; }
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-manager-version { background: #ffffffc9; }
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-tabs {
+  background: #f9fcff;
+  border-bottom-color: var(--stscdev-border);
+}
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-tab.active,
+#stscdev_floating_panel[data-stscdev-theme="default"] .stscdev-floating-tab.active {
+  background: var(--stscdev-soft);
+  color: var(--stscdev-highlight);
+}
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-preset-subtab.active {
+  background: var(--stscdev-card);
+  border-color: var(--stscdev-border);
+}
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-preset-subtab:not(.active) { color: var(--stscdev-muted-text); }
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-tab-panel > .stscdev-section > div.stscdev-section-title:first-child {
+  position: relative;
+  padding-inline-start: 12px;
+}
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-tab-panel > .stscdev-section > div.stscdev-section-title:first-child::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: .29em;
+  width: 3px;
+  height: .95em;
+  border-radius: 3px;
+  background: #458be0;
+}
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay)[data-stscdev-theme="default"] .menu_button:is(.stscdev-save-dirty, .stscdev-primary-button):enabled {
+  background: var(--stscdev-accent) !important;
+  border-color: var(--stscdev-accent) !important;
+  color: #fff !important;
+}
+#stscdev_floating_panel[data-stscdev-theme="default"] :is(.stscdev-floating-tabs, .stscdev-floating-content) { background: var(--stscdev-card); }
+#stscdev_floating_panel[data-stscdev-theme="default"][data-floating-style="glass"] :is(.stscdev-floating-tabs, .stscdev-floating-content) { background: transparent; }
+:is(#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_floating_panel, #stscdev_help_dialog)[data-stscdev-theme="default"] .stscdev-empty {
+  color: var(--stscdev-muted-text);
+  background: #f4f9ff;
+  border-color: var(--stscdev-hairline);
+  opacity: 1;
+}
+#stscdev_manager_overlay[data-stscdev-theme="default"] .stscdev-preset-search-dropdown .select2-results__option--highlighted {
+  background: var(--stscdev-wash);
+  color: var(--stscdev-text);
+}
+
+/* The original top tabs and form layout are shared by all palettes. */
 #stscdev_manager_overlay .stscdev-manager {
   width: min(1040px, calc(100vw - 32px));
   max-width: 1040px;
@@ -2758,7 +2887,6 @@ body.stscdev-modal-open {
 #stscdev_manager_overlay .text_pole { color: var(--stscdev-text); background: var(--stscdev-input); border-color: var(--stscdev-border); font: inherit; }
 #stscdev_manager_overlay .stscdev-preset-select { min-height: 38px; padding: 8px 10px; border-radius: 7px; font: inherit; }
 #stscdev_manager_overlay .select2-container .select2-selection--single { min-height: 38px; display: flex; align-items: center; }
-#stscdev_manager_overlay input[type="checkbox"] { accent-color: var(--stscdev-accent); }
 #stscdev_manager_overlay .menu_button:not(.stscdev-icon-button) {
   font-size: 13px;
   line-height: 1.4;
@@ -2802,10 +2930,38 @@ body.stscdev-modal-open {
 #stscdev_manager_overlay .stscdev-quiet-section { padding-block: 12px; }
 #stscdev_manager_overlay .stscdev-quiet-section .stscdev-section-title { margin: 0; }
 #stscdev_manager_overlay .stscdev-runtime-details .stscdev-status-lights { gap: 10px 18px; }
-#stscdev_manager_overlay .stscdev-overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin: 0; }
-#stscdev_manager_overlay .stscdev-overview-grid > div { min-width: 0; }
-#stscdev_manager_overlay .stscdev-overview-grid dt { color: var(--stscdev-muted-text); font-size: 12px; margin-bottom: 4px; }
-#stscdev_manager_overlay .stscdev-overview-grid dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+#stscdev_manager_overlay .stscdev-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--stscdev-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--stscdev-soft) 44%, transparent);
+  overflow: hidden;
+}
+.stscdev-overview-grid > div { min-width: 0; padding: 14px 18px; }
+.stscdev-overview-grid > div:nth-child(even) { border-inline-start: 1px solid var(--stscdev-border); }
+.stscdev-overview-grid > div:nth-child(n+3) { border-top: 1px solid var(--stscdev-border); }
+.stscdev-overview-grid dt, .stscdev-overview-instructions {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--stscdev-muted-text);
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.stscdev-overview .stscdev-line-icon { color: var(--stscdev-accent); }
+.stscdev-overview-grid dd {
+  margin: 0 0 0 23px;
+  color: var(--stscdev-text);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.stscdev-overview-instructions { margin-top: 16px; font-weight: 600; color: var(--stscdev-text); }
+.stscdev-overview-instructions + .stscdev-muted { margin-left: 23px; font-size: 13px; }
 #stscdev_manager_overlay .stscdev-reference-group { margin-top: 16px; }
 #stscdev_manager_overlay .stscdev-reference-group-header { padding: 12px; background: var(--stscdev-soft); }
 #stscdev_manager_overlay .stscdev-reference-group-content { padding: 0 8px 8px; }
@@ -2903,8 +3059,9 @@ body.stscdev-modal-open {
   #stscdev_manager_overlay .stscdev-grid-2,
   #stscdev_manager_overlay .stscdev-grid-3,
   #stscdev_manager_overlay .stscdev-grid-4 { gap: 12px; grid-template-columns: minmax(0, 1fr); }
-  #stscdev_manager_overlay .stscdev-overview-grid { gap: 14px; }
-  #stscdev_manager_overlay .stscdev-overview-grid dd { font-size: 13px; }
+  .stscdev-overview-grid > div { padding: 12px 10px; }
+  .stscdev-overview-grid dt { gap: 5px; font-size: 12px; }
+  .stscdev-overview-grid dd { margin-left: 0; font-size: 13px; }
   #stscdev_manager_overlay .stscdev-toolbar > .menu_button { min-width: 0 !important; }
   #stscdev_manager_overlay .stscdev-reference-action-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
   #stscdev_manager_overlay .stscdev-reference-action-toolbar > button { width: 100% !important; min-width: 0 !important; justify-content: center; }
