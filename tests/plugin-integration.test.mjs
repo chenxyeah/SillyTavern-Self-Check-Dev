@@ -1003,10 +1003,10 @@ test('empty floating instructions stay disabled and instruction names remain esc
     assert.equal(app.run("setInstructionActivation('empty', 'always')"), false);
 });
 
-test('version/identity are DEV v0.4.22-beta.6; release metadata and UI stay in sync', () => {
+test('version/identity are DEV v0.4.22-beta.7; release metadata and UI stay in sync', () => {
     const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
     const release = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
-    assert.equal(manifest.version, '0.4.22-beta.6');
+    assert.equal(manifest.version, '0.4.22-beta.7');
     assert.equal(release.version, manifest.version);
     assert.equal(manifest.homePage, 'https://github.com/chenxyeah/SillyTavern-Self-Check-Dev');
     const app = plugin();

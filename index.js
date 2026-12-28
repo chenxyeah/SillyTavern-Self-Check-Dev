@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.6';
+const STSC_VERSION = '0.4.22-beta.7';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -51,11 +51,11 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-12-28',
-    title: '恢复顶部布局与酒馆配色（测试版）',
+    title: '界面细节优化（测试版）',
     changes: Object.freeze([
-        '恢复原来的六个顶部标签页，手机端每行三个。',
-        '移除灰蓝主题和立体控件，默认跟随酒馆，原有的五种自选配色保留。',
-        '保留小问号、左右等距和紧凑悬浮窗，点开问题即可查看完整问答及依据。',
+        '保留原有布局、跟随酒馆的配色和自选主题，统一页签线条图标与选中标记。',
+        '减淡多层边框，统一按钮和表单样式，突出待保存的更改。',
+        '优化悬浮窗、快捷指令状态与窄屏显示，不改变自检或 API 调用。',
     ]),
 });
 
@@ -105,6 +105,21 @@ const API_PROFILE_FIELDS = Object.freeze([
     'provider', 'endpoint', 'apiKey', 'model', 'maxTokens', 'temperature', 'topP',
     'reasoningEffort', 'preamble', 'timeoutSeconds', 'retryTransient', 'stream',
 ]);
+
+const ACTION_ICON_PATHS = Object.freeze({
+    up: 'M12 20V4m-7 7 7-7 7 7',
+    down: 'M12 4v16m-7-7 7 7 7-7',
+    plus: 'M12 4v16M4 12h16',
+    copy: 'M8 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2M10 3h9q2 0 2 2v10q0 2-2 2h-9q-2 0-2-2V5q0-2 2-2Z',
+    export: 'M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 16V3M6.5 8.5 12 3l5.5 5.5',
+    import: 'M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 3v13M6.5 10.5 12 16l5.5-5.5',
+    archive: 'M3 4h18v5H3zM5 9v9q0 2 2 2h10q2 0 2-2V9m-9 4h4',
+    trash: 'M3 6h18M9 6V3h6v3m3.5 0-.9 13a2 2 0 0 1-2 2H8.4a2 2 0 0 1-2-2L5.5 6M10 10v7m4-7v7',
+});
+
+function actionIcon(name) {
+    return `<svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ACTION_ICON_PATHS[name]}"/></svg>`;
+}
 
 const STSC_THEMES = Object.freeze([
     { id: 'default', name: '默认：跟随酒馆' },
@@ -3700,9 +3715,9 @@ function renderQuestionCards(preset) {
                     </div>
                 </div>
                 <div class="stscdev-card-actions stscdev-collapsible-actions">
-                    <button class="menu_button stscdev-small-button stscdev-icon-action" type="button" data-action="move-question-up" title="上移" aria-label="上移" ${index === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i><span class="stscdev-action-label">上移</span></button>
-                    <button class="menu_button stscdev-small-button stscdev-icon-action" type="button" data-action="move-question-down" title="下移" aria-label="下移" ${index === preset.questions.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i><span class="stscdev-action-label">下移</span></button>
-                    <button class="menu_button stscdev-small-button stscdev-danger-button stscdev-icon-action" type="button" data-action="delete-question" title="删除问题" aria-label="删除问题"><i class="fa-solid fa-trash-can"></i><span class="stscdev-action-label">删除</span></button>
+                    <button class="menu_button stscdev-small-button stscdev-icon-action" type="button" data-action="move-question-up" title="上移" aria-label="上移" ${index === 0 ? 'disabled' : ''}>${actionIcon('up')}<span class="stscdev-action-label">上移</span></button>
+                    <button class="menu_button stscdev-small-button stscdev-icon-action" type="button" data-action="move-question-down" title="下移" aria-label="下移" ${index === preset.questions.length - 1 ? 'disabled' : ''}>${actionIcon('down')}<span class="stscdev-action-label">下移</span></button>
+                    <button class="menu_button stscdev-small-button stscdev-danger-button stscdev-icon-action" type="button" data-action="delete-question" title="删除问题" aria-label="删除问题">${actionIcon('trash')}<span class="stscdev-action-label">删除</span></button>
                 </div>
             </div>
         </div>`;
@@ -3829,11 +3844,11 @@ function renderPresetsTab() {
             <div class="stscdev-preset-controls" style="margin-top:10px">
                 ${presets.length ? `<select id="${selectId}" class="text_pole stscdev-preset-select" aria-label="${pageTitle}，可输入名称搜索">${presetOptions(kind, preset?.id, settings)}</select>` : '<div></div>'}
                 <div class="stscdev-preset-action-toolbar" role="toolbar" aria-label="预设操作">
-                    <button class="menu_button stscdev-compact-action" type="button" data-action="open-create-preset" data-kind="${kind}" title="新建预设" aria-label="新建预设"><i class="fa-solid fa-plus"></i><span class="stscdev-action-label">新建预设</span></button>
-                    <button class="menu_button stscdev-compact-action" type="button" data-action="copy-preset" title="复制预设" aria-label="复制预设" ${preset ? '' : 'disabled'}><i class="fa-solid fa-copy"></i><span class="stscdev-action-label">复制</span></button>
-                    <button class="menu_button stscdev-compact-action" type="button" data-action="export-preset" title="导出当前预设" aria-label="导出当前预设" ${preset ? '' : 'disabled'}><i class="fa-solid fa-file-export"></i><span class="stscdev-action-label">导出</span></button>
-                    <button class="menu_button stscdev-compact-action" type="button" data-action="import-preset" title="导入预设" aria-label="导入预设"><i class="fa-solid fa-file-import"></i><span class="stscdev-action-label">导入</span></button>
-                    <button class="menu_button stscdev-danger-button stscdev-compact-action" type="button" data-action="delete-preset" title="删除预设" aria-label="删除预设" ${preset ? '' : 'disabled'}><i class="fa-solid fa-trash-can"></i><span class="stscdev-action-label">删除</span></button>
+                    <button class="menu_button stscdev-compact-action" type="button" data-action="open-create-preset" data-kind="${kind}" title="新建预设" aria-label="新建预设">${actionIcon('plus')}<span class="stscdev-action-label">新建预设</span></button>
+                    <button class="menu_button stscdev-compact-action" type="button" data-action="copy-preset" title="复制预设" aria-label="复制预设" ${preset ? '' : 'disabled'}>${actionIcon('copy')}<span class="stscdev-action-label">复制</span></button>
+                    <button class="menu_button stscdev-compact-action" type="button" data-action="export-preset" title="导出当前预设" aria-label="导出当前预设" ${preset ? '' : 'disabled'}>${actionIcon('export')}<span class="stscdev-action-label">导出</span></button>
+                    <button class="menu_button stscdev-compact-action" type="button" data-action="import-preset" title="导入预设" aria-label="导入预设">${actionIcon('import')}<span class="stscdev-action-label">导入</span></button>
+                    <button class="menu_button stscdev-danger-button stscdev-compact-action" type="button" data-action="delete-preset" title="删除预设" aria-label="删除预设" ${preset ? '' : 'disabled'}>${actionIcon('trash')}<span class="stscdev-action-label">删除</span></button>
                 </div>
                 <input id="stscdev_preset_import_file" class="stscdev-file-input" type="file" accept=".json,.stscdev-preset.json,application/json" aria-label="选择要导入的自检预设文件">
             </div>
@@ -4075,8 +4090,8 @@ function renderReferencesTab() {
                         <span>${reference.enabled ? '已启用' : '未启用'}</span>
                     </label>
                     <div class="stscdev-reference-order-actions">
-                        <button class="menu_button stscdev-small-button stscdev-icon-action" type="button" data-action="move-reference-up" title="上移资料及自检问题" aria-label="上移资料及自检问题" ${index === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up" aria-hidden="true"></i><span class="stscdev-action-label">上移</span></button>
-                        <button class="menu_button stscdev-small-button stscdev-icon-action" type="button" data-action="move-reference-down" title="下移资料及自检问题" aria-label="下移资料及自检问题" ${index === items.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down" aria-hidden="true"></i><span class="stscdev-action-label">下移</span></button>
+                        <button class="menu_button stscdev-small-button stscdev-icon-action" type="button" data-action="move-reference-up" title="上移资料及自检问题" aria-label="上移资料及自检问题" ${index === 0 ? 'disabled' : ''}>${actionIcon('up')}<span class="stscdev-action-label">上移</span></button>
+                        <button class="menu_button stscdev-small-button stscdev-icon-action" type="button" data-action="move-reference-down" title="下移资料及自检问题" aria-label="下移资料及自检问题" ${index === items.length - 1 ? 'disabled' : ''}>${actionIcon('down')}<span class="stscdev-action-label">下移</span></button>
                     </div>
                 </div>
 
@@ -4161,8 +4176,8 @@ function renderReferencesTab() {
                     </div>
 
                     <div class="stscdev-button-row stscdev-reference-danger-row">
-                        <button class="menu_button stscdev-compact-action" type="button" data-action="export-reference" title="导出这个资料库" aria-label="导出这个资料库"><i class="fa-solid fa-file-export"></i><span class="stscdev-action-label">导出资料库</span></button>
-                        <button class="menu_button stscdev-danger-button stscdev-compact-action" type="button" data-action="delete-reference" title="删除这个资料库" aria-label="删除这个资料库"><i class="fa-solid fa-trash-can"></i><span class="stscdev-action-label">删除资料库</span></button>
+                        <button class="menu_button stscdev-compact-action" type="button" data-action="export-reference" title="导出这个资料库" aria-label="导出这个资料库">${actionIcon('export')}<span class="stscdev-action-label">导出资料库</span></button>
+                        <button class="menu_button stscdev-danger-button stscdev-compact-action" type="button" data-action="delete-reference" title="删除这个资料库" aria-label="删除这个资料库">${actionIcon('trash')}<span class="stscdev-action-label">删除资料库</span></button>
                     </div>
                 </div>
             </div>`;
@@ -4188,9 +4203,9 @@ function renderReferencesTab() {
 
             <div class="stscdev-toolbar stscdev-reference-action-toolbar" style="margin-top:9px">
                 <button class="menu_button" type="button" data-reference-group-action="new">新建分组</button>
-                <button class="menu_button stscdev-compact-action" type="button" data-action="open-create-reference" title="新建资料库" aria-label="新建资料库"><i class="fa-solid fa-plus"></i><span class="stscdev-action-label">新建资料库</span></button>
-                <button class="menu_button stscdev-compact-action" type="button" data-action="batch-export-references" title="批量导出资料库" aria-label="批量导出资料库" ${settings.references.length ? '' : 'disabled'}><i class="fa-solid fa-box-archive"></i><span class="stscdev-action-label">批量导出</span></button>
-                <button class="menu_button stscdev-compact-action" type="button" data-action="import-reference" title="导入资料库或资料库合集" aria-label="导入资料库或资料库合集"><i class="fa-solid fa-file-import"></i><span class="stscdev-action-label">导入资料库</span></button>
+                <button class="menu_button stscdev-compact-action" type="button" data-action="open-create-reference" title="新建资料库" aria-label="新建资料库">${actionIcon('plus')}<span class="stscdev-action-label">新建资料库</span></button>
+                <button class="menu_button stscdev-compact-action" type="button" data-action="batch-export-references" title="批量导出资料库" aria-label="批量导出资料库" ${settings.references.length ? '' : 'disabled'}>${actionIcon('archive')}<span class="stscdev-action-label">批量导出</span></button>
+                <button class="menu_button stscdev-compact-action" type="button" data-action="import-reference" title="导入资料库或资料库合集" aria-label="导入资料库或资料库合集">${actionIcon('import')}<span class="stscdev-action-label">导入资料库</span></button>
                 <button class="menu_button" type="button" data-action="import-reference-source">从预设／世界书导入</button>
                 <input id="stscdev_reference_import_file" class="stscdev-file-input" type="file" accept=".json,.stscdev-reference.json,.stscdev-references.json,application/json" aria-label="选择要导入的参考资料库文件或合集文件">
             </div>
@@ -4226,7 +4241,7 @@ function renderTemporaryTab() {
                     <div class="stscdev-field" style="margin-top:8px"><div class="stscdev-help-label-row"><label>发送给 AI 的指令内容</label> ${uiHelp("发送给 AI 的指令内容", `<p>可在本条右侧直接选择关闭、临时一轮或常开，点击顶部“保存更改”后生效。临时一轮在下一次生成开始后自动关闭；常开持续用于之后的生成，不改变已经开始的本轮请求。</p>`)}</div><textarea class="text_pole stscdev-textarea" data-temp-field="content">${escapeHtml(instruction.content)}</textarea></div>
 
                     <div class="stscdev-card-actions stscdev-collapsible-actions">
-                        <button class="menu_button stscdev-small-button stscdev-danger-button stscdev-icon-action" type="button" data-action="delete-temp" title="删除指令" aria-label="删除指令"><i class="fa-solid fa-trash-can"></i><span class="stscdev-action-label">删除指令</span></button>
+                        <button class="menu_button stscdev-small-button stscdev-danger-button stscdev-icon-action" type="button" data-action="delete-temp" title="删除指令" aria-label="删除指令">${actionIcon('trash')}<span class="stscdev-action-label">删除指令</span></button>
                     </div>
                 </div>
             </div>`;

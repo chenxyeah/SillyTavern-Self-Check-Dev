@@ -2,24 +2,24 @@
   <div class="stscdev-manager" role="dialog" aria-modal="true" aria-label="墨提斯之镜 DEV 管理器">
     <div class="stscdev-manager-header">
       <div class="stscdev-manager-heading">
-        <div class="stscdev-manager-title">墨提斯之镜 DEV <button id="stscdev_version_button" class="stscdev-manager-version" type="button" title="查看版本信息">v0.4.22-beta.6<span class="stscdev-header-dot" aria-hidden="true"></span></button></div>
+        <div class="stscdev-manager-title"><svg class="stscdev-line-icon stscdev-mirror" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 11a9 9 0 1 1-8-8M7.3 16.7a6.6 6.6 0 0 1 0-9.4M17.5 1.8c.5 3.1 1.1 3.8 4.2 4.3-3.1.5-3.7 1.1-4.2 4.2-.5-3.1-1.1-3.7-4.2-4.2 3.1-.5 3.7-1.2 4.2-4.3Z"/></svg>墨提斯之镜 <span class="stscdev-build">DEV</span> <button id="stscdev_version_button" class="stscdev-manager-version" type="button" title="查看版本信息">v0.4.22-beta.7<span class="stscdev-header-dot" aria-hidden="true"></span></button></div>
         <div id="stscdev_manager_subtitle" class="stscdev-manager-subtitle"></div>
       </div>
       <div class="stscdev-header-actions">
-        <button id="stscdev_log_button" class="menu_button stscdev-header-log-button" type="button" aria-label="运行日志">运行日志<span class="stscdev-header-dot" aria-hidden="true"></span></button>
+        <button id="stscdev_log_button" class="menu_button stscdev-header-log-button" type="button" aria-label="运行日志"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4v5h5M3.5 8a9 9 0 1 1 .3 9M12 7v5l3.5 2"/></svg>运行日志<span class="stscdev-header-dot" aria-hidden="true"></span></button>
         <span id="stscdev_save_state" class="stscdev-save-state">已保存</span>
-        <button id="stscdev_save_changes" class="menu_button stscdev-save-button" type="button" disabled>保存更改</button>
-        <button id="stscdev_close_manager" class="menu_button stscdev-icon-button" type="button" title="关闭" aria-label="关闭">✕</button>
+        <button id="stscdev_save_changes" class="menu_button stscdev-save-button" type="button" disabled><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5 9.5 18 20 6.5"/></svg>保存更改</button>
+        <button id="stscdev_close_manager" class="menu_button stscdev-icon-button" type="button" title="关闭" aria-label="关闭"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
       </div>
     </div>
 
     <div class="stscdev-tabs" role="tablist" aria-label="墨提斯之镜 DEV 功能页">
-      <button class="stscdev-tab active" type="button" data-tab="status" role="tab" aria-selected="true">当前状态</button>
-      <button class="stscdev-tab" type="button" data-tab="presets" role="tab" aria-selected="false">自检预设</button>
-      <button class="stscdev-tab" type="button" data-tab="references" role="tab" aria-selected="false">参考资料库</button>
-      <button class="stscdev-tab" type="button" data-tab="temporary" role="tab" aria-selected="false">快捷指令</button>
-      <button class="stscdev-tab" type="button" data-tab="settings" role="tab" aria-selected="false">插件设置</button>
-      <button class="stscdev-tab" type="button" data-tab="appearance" role="tab" aria-selected="false">界面显示</button>
+      <button class="stscdev-tab active" type="button" data-tab="status" role="tab" aria-selected="true"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>当前状态</button>
+      <button class="stscdev-tab" type="button" data-tab="presets" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h8a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h2M9 3h6v4H9zM8 14l2.5 2.5L16 11"/></svg>自检预设</button>
+      <button class="stscdev-tab" type="button" data-tab="references" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16M8 4v16M12 6v14M16 4l4 15"/></svg>参考资料库</button>
+      <button class="stscdev-tab" type="button" data-tab="temporary" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 2 4 13h7l-.5 9L20 10h-7z"/></svg>快捷指令</button>
+      <button class="stscdev-tab" type="button" data-tab="settings" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>插件设置</button>
+      <button class="stscdev-tab" type="button" data-tab="appearance" role="tab" aria-selected="false"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V7q0-3 3-3ZM3 9h18M12 18v3m-4 0h8"/></svg>界面显示</button>
     </div>
 
     <div class="stscdev-manager-body">
@@ -38,7 +38,7 @@
   <div class="stscdev-dialog" role="dialog" aria-modal="true" aria-label="墨提斯之镜 DEV 操作窗口">
     <div class="stscdev-dialog-header">
       <div id="stscdev_dialog_title" class="stscdev-dialog-title"></div>
-      <button id="stscdev_dialog_close" class="menu_button stscdev-icon-button" type="button" title="关闭" aria-label="关闭">✕</button>
+      <button id="stscdev_dialog_close" class="menu_button stscdev-icon-button" type="button" title="关闭" aria-label="关闭"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
     </div>
     <div id="stscdev_dialog_body" class="stscdev-dialog-body"></div>
     <div id="stscdev_dialog_footer" class="stscdev-dialog-footer"></div>
@@ -48,7 +48,7 @@
 <dialog id="stscdev_help_dialog" class="stscdev-help-dialog" aria-labelledby="stscdev_help_title">
   <div class="stscdev-help-dialog-header">
     <span id="stscdev_help_title">使用说明</span>
-    <button id="stscdev_help_close" type="button" class="menu_button stscdev-icon-button" aria-label="关闭说明" autofocus>✕</button>
+    <button id="stscdev_help_close" type="button" class="menu_button stscdev-icon-button" aria-label="关闭说明" autofocus><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
   </div>
   <div id="stscdev_help_body" class="stscdev-help-body"></div>
 </dialog>
@@ -67,7 +67,7 @@
       <div id="stscdev_floating_title" class="stscdev-floating-title">最新一轮自检</div>
       <div id="stscdev_floating_subtitle" class="stscdev-muted"></div>
     </div>
-    <button id="stscdev_floating_close" class="menu_button stscdev-icon-button" type="button" aria-label="关闭悬浮窗">✕</button>
+    <button id="stscdev_floating_close" class="menu_button stscdev-icon-button" type="button" aria-label="关闭悬浮窗"><svg class="stscdev-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
   </div>
   <div class="stscdev-floating-tabs" role="tablist" aria-label="悬浮窗功能">
     <button class="stscdev-floating-tab active" type="button" data-floating-page="check" role="tab">自检问答</button>
