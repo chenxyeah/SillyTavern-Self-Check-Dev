@@ -1003,10 +1003,10 @@ test('empty floating instructions stay disabled and instruction names remain esc
     assert.equal(app.run("setInstructionActivation('empty', 'always')"), false);
 });
 
-test('version/identity are DEV v0.4.22-beta.3; release metadata and UI stay in sync', () => {
+test('version/identity are DEV v0.4.22-beta.4; release metadata and UI stay in sync', () => {
     const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
     const release = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
-    assert.equal(manifest.version, '0.4.22-beta.3');
+    assert.equal(manifest.version, '0.4.22-beta.4');
     assert.equal(release.version, manifest.version);
     assert.equal(manifest.homePage, 'https://github.com/chenxyeah/SillyTavern-Self-Check-Dev');
     const app = plugin();
@@ -2842,4 +2842,45 @@ test('help buttons are siblings of labels, never implicitly activated by a whole
     assert.ok(labels.every(match=>!match[1].includes('data-ui-help')), 'labels must not own a help button');
     assert.match(markup,/stscdev-help-label-row/);
     assert.match(markup,/id="stscdev_update_notices_enabled"/);
+});
+
+test('new DEV installs use nocturne; the former automatic host default migrates only once', () => {
+    const app=plugin();
+    assert.equal(app.run('normalizeSettings().appearance.theme'),'nocturne');
+    app.run(`ctx().extensionSettings[STSC_MODULE].appearance.theme='default';
+        ctx().extensionSettings[STSC_MODULE].migrations.nocturneThemeV1=false;`);
+    assert.equal(app.run('normalizeSettings().appearance.theme'),'nocturne');
+    app.run("ctx().extensionSettings[STSC_MODULE].appearance.theme='default'");
+    assert.equal(app.run('normalizeSettings().appearance.theme'),'default','later explicit host choice is preserved');
+    assert.equal(app.requestBodies.length,0);
+});
+
+test('named palettes and floating appearance survive the new theme migration', () => {
+    for(const theme of ['rose','blue','mint','violet','gold']){
+        const app=plugin();
+        app.scope.themeFixture=theme;
+        app.run(`const settings=normalizeSettings();settings.appearance.theme=themeFixture;
+            settings.appearance.floatingEnabled=true;settings.appearance.floatingWidth=570;
+            settings.migrations.nocturneThemeV1=false;`);
+        assert.equal(app.run('normalizeSettings().appearance.theme'),theme);
+        assert.equal(app.run('normalizeSettings().appearance.floatingWidth'),570);
+        assert.equal(app.run('normalizeSettings().appearance.floatingEnabled'),true);
+    }
+});
+
+test('theme cards preview in the draft; save and discard keep their existing semantics', () => {
+    const app=plugin();
+    app.run('normalizeSettings();beginEditSession();renderAppearanceTab();renderAll=()=>{};refreshPluginUpdateNotice=()=>{};renderFloating=()=>{}');
+    const markup=app.html['#stscdev_tab_appearance'];
+    assert.match(markup,/data-theme-choice="nocturne" aria-pressed="true"/);
+    assert.match(markup,/跟随酒馆/);
+    assert.equal((markup.match(/data-theme-choice=/g)||[]).length,7);
+    app.event('change','#stscdev_theme','blue');
+    assert.equal(app.run('getUiSettings().appearance.theme'),'blue');
+    assert.equal(app.run('normalizeSettings().appearance.theme'),'nocturne');
+    app.run('discardEditDraft()');
+    assert.equal(app.run('getUiSettings().appearance.theme'),'nocturne');
+    app.event('change','#stscdev_theme','default');app.run('commitEditDraft({notify:false})');
+    assert.equal(app.run('normalizeSettings().appearance.theme'),'default');
+    assert.equal(app.requestBodies.length,0);
 });

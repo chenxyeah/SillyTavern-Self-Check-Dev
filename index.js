@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.3';
+const STSC_VERSION = '0.4.22-beta.4';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -51,15 +51,12 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-12-28',
-    title: '布局精简与点按说明（测试版）',
+    title: '星夜墨蓝与界面精修（测试版）',
     changes: Object.freeze([
-        '修复点问号同一行的文字或空白也打开说明的问题，问号按钮与表单标签独立。',
-        '按反馈将问号缩为14像素的淡灰细线图标，去掉底色，保留易点按的透明区域。',
-        '统一滚动区域左右留白，避免只给右侧滚动条预留空间造成视觉偏移。',
-        '同步正式版0.4.21的功能与修复，保留独立DEV设置、输出标签和更新地址。',
-        '统一六个功能页的间距、字号和卡片层级，优先展示操作与本轮结果，优化手机端布局。',
-        '详细解释收进旁边的灰色问号，点击查看，支持键盘与手机；不替换当前操作弹窗或丢失草稿。',
-        '本轮只优化排版，沿用已有配色；正式版不改动，测试验收后再考虑同步。',
+        '新增独立默认主题星夜墨蓝：深墨蓝底、灰蓝层次与银紫点缀，无星空贴图或动态背景。',
+        '精修导航、标题、按钮与卡片，减少层层边框，使用留白和细线区分内容。',
+        '色卡点击预览，保存后保留；已有非默认配色不变，仍可切回跟随酒馆。',
+        '保留小问号精准点击、对称留白和原有功能，只更新测试版。',
     ]),
 });
 
@@ -110,6 +107,16 @@ const API_PROFILE_FIELDS = Object.freeze([
     'reasoningEffort', 'preamble', 'timeoutSeconds', 'retryTransient', 'stream',
 ]);
 
+const STSC_THEMES = Object.freeze([
+    { id: 'nocturne', name: '星夜墨蓝', surface: '#152031', accent: '#b7abec' },
+    { id: 'default', name: '跟随酒馆', surface: '#737980', accent: '#d0d3d8' },
+    { id: 'rose', name: '樱雾粉', surface: '#29232a', accent: '#f0a8bd' },
+    { id: 'blue', name: '月光蓝', surface: '#222b38', accent: '#9bc4f4' },
+    { id: 'mint', name: '青瓷绿', surface: '#222e2b', accent: '#8ed4c1' },
+    { id: 'violet', name: '暮藤紫', surface: '#292535', accent: '#c1a9ef' },
+    { id: 'gold', name: '奶杏金', surface: '#302b23', accent: '#e8c49a' },
+]);
+
 const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
     mode: 'single',
@@ -156,7 +163,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     pendingInstructionIds: [],
     persistentInstructionIds: [],
     appearance: {
-        theme: 'default',
+        theme: 'nocturne',
         floatingEnabled: false,
         floatingStyle: 'theme',
         floatingOpacity: 0.94,
@@ -177,6 +184,7 @@ const DEFAULT_SETTINGS = Object.freeze({
         dualApiReliabilityV1: false,
         apiProfilesV1: false,
         chatDepthInjectionV1: false,
+        nocturneThemeV1: false,
     },
     updateNotice: {
         enabled: true,
@@ -467,7 +475,7 @@ function normalizeSettings() {
     settings.updateNotice.lastNotifiedAt = Math.max(0, Number(settings.updateNotice.lastNotifiedAt) || 0);
     settings.updateNotice.lastSeenInstalledVersion = String(settings.updateNotice.lastSeenInstalledVersion || '');
     settings.updateNotice.lastNotifiedVersion = String(settings.updateNotice.lastNotifiedVersion || '');
-    settings.appearance.theme = ['default', 'rose', 'blue', 'mint', 'violet', 'gold'].includes(settings.appearance.theme) ? settings.appearance.theme : 'default';
+    settings.appearance.theme = STSC_THEMES.some(theme => theme.id === settings.appearance.theme) ? settings.appearance.theme : 'nocturne';
     settings.appearance.floatingEnabled = Boolean(settings.appearance.floatingEnabled);
     settings.appearance.floatingStyle = ['theme', 'glass', 'solid', 'minimal'].includes(settings.appearance.floatingStyle) ? settings.appearance.floatingStyle : 'theme';
     // v0.2.4 起该字段表示悬浮按钮背景透明度，不再控制悬浮面板整体。
@@ -491,6 +499,13 @@ function normalizeSettings() {
     delete settings.appearance.floatingPosition.side;
 
     let settingsMigrated = compactedLegacyLogs;
+    if (!settings.migrations.nocturneThemeV1) {
+        // DEV's former automatic default adopts the new visual identity once.
+        // Existing named palettes stay intact; a later explicit host-theme choice also stays intact.
+        if (settings.appearance.theme === 'default') settings.appearance.theme = 'nocturne';
+        settings.migrations.nocturneThemeV1 = true;
+        settingsMigrated = true;
+    }
     if (!settings.migrations.chatDepthInjectionV1) {
         // Migrate only the former default; keep custom depth/role/position.
         const injection = settings.injection;
@@ -1386,7 +1401,7 @@ function requestUnsavedDecision(action) {
 }
 
 function applyTheme(settings = getUiSettings()) {
-    const theme = settings?.appearance?.theme || 'default';
+    const theme = settings?.appearance?.theme || DEFAULT_SETTINGS.appearance.theme;
     $('#stscdev_manager_overlay, #stscdev_dialog_overlay, #stscdev_help_dialog, #stscdev_floating_root, #stscdev_floating_panel').attr('data-stscdev-theme', theme);
 }
 
@@ -4243,7 +4258,7 @@ function openUiHelp(button) {
     if (!template?.content || !dialog || dialog.open) return;
     const body = document.getElementById('stscdev_help_body');
     body.replaceChildren(template.content.cloneNode(true));
-    // Retain existing theme choice; do not add a new palette or alter saved appearance.
+    // Match the active theme without modifying any saved appearance setting.
     const style = getComputedStyle(button);
     for (const token of ['panel', 'text', 'border', 'muted-text', 'input', 'accent']) {
         dialog.style.setProperty(`--stscdev-${token}`, style.getPropertyValue(`--stscdev-${token}`));
@@ -4535,12 +4550,11 @@ function renderAppearanceTab() {
     const settings = getUiSettings();
     $('#stscdev_tab_appearance').html(`
         <div class="stscdev-section">
-            <div class="stscdev-section-title">主题与颜色</div>
-            <div class="stscdev-field"><label>插件配色</label><select id="stscdev_theme" class="text_pole">
-                <option value="default" ${settings.appearance.theme === 'default' ? 'selected' : ''}>默认：跟随 SillyTavern 美化</option>
-                <option value="rose" ${settings.appearance.theme === 'rose' ? 'selected' : ''}>樱雾粉</option><option value="blue" ${settings.appearance.theme === 'blue' ? 'selected' : ''}>月光蓝</option>
-                <option value="mint" ${settings.appearance.theme === 'mint' ? 'selected' : ''}>青瓷绿</option><option value="violet" ${settings.appearance.theme === 'violet' ? 'selected' : ''}>暮藤紫</option><option value="gold" ${settings.appearance.theme === 'gold' ? 'selected' : ''}>奶杏金</option>
-            </select></div>
+            <div class="stscdev-section-title">外观主题 ${uiHelp('外观主题', '<p>星夜墨蓝是新的默认主题，使用墨蓝底色、灰蓝层次和银紫点缀，不依赖酒馆美化。也可选择跟随酒馆，或保留其他配色。</p><p>点击即预览，顶部保存更改后保留。已有非默认配色不变；旧默认首次升级会切到星夜墨蓝，之后手动选回跟随酒馆不会再被覆盖。</p>')}</div>
+            <div id="stscdev_theme_picker" class="stscdev-theme-picker" role="group" aria-label="插件配色">
+                ${STSC_THEMES.map(theme => `<button type="button" class="stscdev-theme-choice ${settings.appearance.theme === theme.id ? 'is-selected' : ''}" data-theme-choice="${theme.id}" aria-pressed="${settings.appearance.theme === theme.id}" style="--stscdev-swatch-surface:${theme.surface};--stscdev-swatch-accent:${theme.accent}"><span class="stscdev-theme-swatch" aria-hidden="true"><span></span></span><span>${theme.name}${theme.id === 'nocturne' ? '<small>默认</small>' : ''}</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>`).join('')}
+            </div>
+            <select id="stscdev_theme" class="stscdev-hidden" aria-hidden="true" tabindex="-1">${STSC_THEMES.map(theme => `<option value="${theme.id}" ${settings.appearance.theme === theme.id ? 'selected' : ''}>${theme.name}</option>`).join('')}</select>
         </div>
         <div class="stscdev-section">
             <div class="stscdev-section-title">悬浮按钮</div>
@@ -6159,10 +6173,16 @@ function bindUiEvents() {
         markDirty();
     });
 
+    $('#stscdev_manager_overlay').on('click', '[data-theme-choice]', function () {
+        $('#stscdev_theme').val($(this).data('theme-choice')).trigger('change');
+    });
     $('#stscdev_manager_overlay').on('change', '#stscdev_theme', function () {
-        getUiSettings().appearance.theme = this.value;
+        const theme = STSC_THEMES.some(item => item.id === this.value) ? this.value : 'nocturne';
+        getUiSettings().appearance.theme = theme;
         markDirty();
         applyTheme(getUiSettings());
+        $('#stscdev_theme_picker [data-theme-choice]').removeClass('is-selected').attr('aria-pressed', 'false');
+        $(`#stscdev_theme_picker [data-theme-choice="${theme}"]`).addClass('is-selected').attr('aria-pressed', 'true');
         renderFloating();
     });
     $('#stscdev_manager_overlay').on('change', '#stscdev_floating_enabled', function () {
