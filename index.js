@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.1';
+const STSC_VERSION = '0.4.22-beta.2';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -53,6 +53,8 @@ const STSC_RELEASE_INFO = Object.freeze({
     releasedAt: '2026-12-28',
     title: '布局精简与点按说明（测试版）',
     changes: Object.freeze([
+        '按反馈将问号缩为14像素的淡灰细线图标，去掉底色，保留易点按的透明区域。',
+        '统一滚动区域左右留白，避免只给右侧滚动条预留空间造成视觉偏移。',
         '同步正式版0.4.21的功能与修复，保留独立DEV设置、输出标签和更新地址。',
         '统一六个功能页的间距、字号和卡片层级，优先展示操作与本轮结果，优化手机端布局。',
         '详细解释收进旁边的灰色问号，点击查看，支持键盘与手机；不替换当前操作弹窗或丢失草稿。',

@@ -2630,7 +2630,7 @@ body.stscdev-modal-open {
 #stscdev_manager_overlay .stscdev-manager-subtitle { font-size: 12px; margin-top: 5px; }
 #stscdev_manager_overlay .stscdev-tabs { padding: 0 18px; gap: 6px; }
 #stscdev_manager_overlay .stscdev-tab { font-size: 13px; padding: 11px 14px; }
-#stscdev_manager_overlay .stscdev-manager-body { padding: 20px 22px; scrollbar-gutter: stable; }
+#stscdev_manager_overlay .stscdev-manager-body { padding: 20px 22px; scrollbar-gutter: stable both-edges; scrollbar-width: thin; }
 #stscdev_manager_overlay .stscdev-section {
   padding: 18px 20px;
   margin-bottom: 16px;
@@ -2718,31 +2718,43 @@ body.stscdev-modal-open {
 #stscdev_dialog_overlay .stscdev-dialog { font-size: 14px; line-height: 1.6; }
 #stscdev_dialog_overlay .stscdev-dialog-body { padding: 18px 20px; }
 #stscdev_dialog_overlay .stscdev-dialog-title { font-size: 16px; }
-.stscdev-inline-help { display: inline-flex; vertical-align: middle; flex: 0 0 auto; margin-left: 3px; }
+.stscdev-inline-help { display: inline-flex; vertical-align: middle; flex: 0 0 auto; margin-left: 1px; }
 #stscdev_manager_overlay button.stscdev-help-button,
 #stscdev_dialog_overlay button.stscdev-help-button,
 #stscdev_floating_panel button.stscdev-help-button {
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  min-width: 24px;
-  height: 24px;
-  min-height: 24px;
+  position: relative;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--stscdev-border);
+  border: 0;
   border-radius: 50%;
   color: var(--stscdev-muted-text);
-  background: var(--stscdev-soft);
-  font: 600 12px/1 system-ui;
+  background: transparent;
+  font: 500 10px/1 system-ui;
   cursor: pointer;
-  opacity: .85;
+  opacity: .6;
   box-shadow: none;
   touch-action: manipulation;
 }
+.stscdev-help-button::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: .6;
+  pointer-events: none;
+}
 #stscdev_manager_overlay button.stscdev-help-button:hover,
-#stscdev_dialog_overlay button.stscdev-help-button:hover { opacity: 1; border-color: currentColor; }
-.stscdev-help-button:focus-visible { outline: 2px solid var(--stscdev-accent); outline-offset: 3px; }
+#stscdev_dialog_overlay button.stscdev-help-button:hover { opacity: .9; }
+.stscdev-help-button:focus-visible { outline: 1px solid var(--stscdev-accent); outline-offset: 1px; }
 .stscdev-help-dialog {
   width: min(520px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
@@ -2799,6 +2811,6 @@ body.stscdev-modal-open {
   #stscdev_manager_overlay .stscdev-dual-branch-card { padding: 12px; }
   #stscdev_manager_overlay .stscdev-collapsible-summary { gap: 8px; }
   #stscdev_manager_overlay .stscdev-collapse-button { padding-block: 10px; }
-  #stscdev_manager_overlay .stscdev-help-button { width: 26px; min-width: 26px; height: 26px; min-height: 26px; }
+  #stscdev_manager_overlay .stscdev-help-button { width: 22px; min-width: 22px; height: 22px; min-height: 22px; }
   .stscdev-help-body { padding: 16px; }
 }
