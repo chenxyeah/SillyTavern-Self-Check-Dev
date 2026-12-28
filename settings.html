@@ -2,27 +2,24 @@
   <div class="stscdev-manager" role="dialog" aria-modal="true" aria-label="墨提斯之镜 DEV 管理器">
     <div class="stscdev-manager-header">
       <div class="stscdev-manager-heading">
-        <span class="stscdev-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13.5"/><ellipse cx="18" cy="18" rx="7.5" ry="13.5"/><path d="M8 9.5 28 26.5M13 27.5l10-19"/></svg></span>
-        <div class="stscdev-brand-copy"><div class="stscdev-manager-title">墨提斯之镜 <span class="stscdev-channel-label">DEV</span><button id="stscdev_version_button" class="stscdev-manager-version" type="button" title="查看版本信息">v0.4.22-beta.5<span class="stscdev-header-dot" aria-hidden="true"></span></button></div>
+        <div class="stscdev-manager-title">墨提斯之镜 DEV <button id="stscdev_version_button" class="stscdev-manager-version" type="button" title="查看版本信息">v0.4.22-beta.6<span class="stscdev-header-dot" aria-hidden="true"></span></button></div>
         <div id="stscdev_manager_subtitle" class="stscdev-manager-subtitle"></div>
-        </div>
       </div>
       <div class="stscdev-header-actions">
-        <button id="stscdev_log_button" class="menu_button stscdev-header-log-button" type="button" aria-label="运行日志"><i class="fa-solid fa-clock-rotate-left stscdev-log-icon" aria-hidden="true"></i>运行日志<span class="stscdev-header-dot" aria-hidden="true"></span></button>
+        <button id="stscdev_log_button" class="menu_button stscdev-header-log-button" type="button" aria-label="运行日志">运行日志<span class="stscdev-header-dot" aria-hidden="true"></span></button>
         <span id="stscdev_save_state" class="stscdev-save-state">已保存</span>
         <button id="stscdev_save_changes" class="menu_button stscdev-save-button" type="button" disabled>保存更改</button>
         <button id="stscdev_close_manager" class="menu_button stscdev-icon-button" type="button" title="关闭" aria-label="关闭">✕</button>
       </div>
     </div>
 
-    <div class="stscdev-workspace">
     <div class="stscdev-tabs" role="tablist" aria-label="墨提斯之镜 DEV 功能页">
-      <button class="stscdev-tab active" type="button" data-tab="status" role="tab" aria-selected="true"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>当前状态</span></button>
-      <button class="stscdev-tab" type="button" data-tab="presets" role="tab" aria-selected="false"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>自检预设</span></button>
-      <button class="stscdev-tab" type="button" data-tab="references" role="tab" aria-selected="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>资料库</span></button>
-      <button class="stscdev-tab" type="button" data-tab="temporary" role="tab" aria-selected="false"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>快捷指令</span></button>
-      <button class="stscdev-tab" type="button" data-tab="settings" role="tab" aria-selected="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>插件设置</span></button>
-      <button class="stscdev-tab" type="button" data-tab="appearance" role="tab" aria-selected="false"><i class="fa-solid fa-palette" aria-hidden="true"></i><span>界面显示</span></button>
+      <button class="stscdev-tab active" type="button" data-tab="status" role="tab" aria-selected="true">当前状态</button>
+      <button class="stscdev-tab" type="button" data-tab="presets" role="tab" aria-selected="false">自检预设</button>
+      <button class="stscdev-tab" type="button" data-tab="references" role="tab" aria-selected="false">参考资料库</button>
+      <button class="stscdev-tab" type="button" data-tab="temporary" role="tab" aria-selected="false">快捷指令</button>
+      <button class="stscdev-tab" type="button" data-tab="settings" role="tab" aria-selected="false">插件设置</button>
+      <button class="stscdev-tab" type="button" data-tab="appearance" role="tab" aria-selected="false">界面显示</button>
     </div>
 
     <div class="stscdev-manager-body">
@@ -33,7 +30,6 @@
       <section id="stscdev_tab_settings" class="stscdev-tab-panel"></section>
       <section id="stscdev_tab_appearance" class="stscdev-tab-panel"></section>
       <section id="stscdev_tab_updates" class="stscdev-hidden" aria-hidden="true"></section>
-    </div>
     </div>
   </div>
 </div>

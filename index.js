@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.5';
+const STSC_VERSION = '0.4.22-beta.6';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -51,12 +51,11 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-12-28',
-    title: '立体工作台与紧凑悬浮窗（测试版）',
+    title: '恢复顶部布局与酒馆配色（测试版）',
     changes: Object.freeze([
-        '桌面改用图标侧栏，手机改用底部导航，重新整理操作区域而非仅更换配色。',
-        '统一高光、投影和表面层次，按钮凸起并有按压反馈，输入框采用内凹处理。',
-        '悬浮窗默认缩为360×480；旧默认尺寸迁移一次，自定义尺寸保留。',
-        '悬浮问答默认折叠，保留完整内容、缺项提示和展开全部，支持内部滚动及Esc关闭。',
+        '恢复原来的六个顶部标签页，手机端每行三个。',
+        '移除灰蓝主题和立体控件，默认跟随酒馆，原有的五种自选配色保留。',
+        '保留小问号、左右等距和紧凑悬浮窗，点开问题即可查看完整问答及依据。',
     ]),
 });
 
@@ -108,13 +107,12 @@ const API_PROFILE_FIELDS = Object.freeze([
 ]);
 
 const STSC_THEMES = Object.freeze([
-    { id: 'nocturne', name: '星夜墨蓝', surface: '#152031', accent: '#b7abec' },
-    { id: 'default', name: '跟随酒馆', surface: '#737980', accent: '#d0d3d8' },
-    { id: 'rose', name: '樱雾粉', surface: '#29232a', accent: '#f0a8bd' },
-    { id: 'blue', name: '月光蓝', surface: '#222b38', accent: '#9bc4f4' },
-    { id: 'mint', name: '青瓷绿', surface: '#222e2b', accent: '#8ed4c1' },
-    { id: 'violet', name: '暮藤紫', surface: '#292535', accent: '#c1a9ef' },
-    { id: 'gold', name: '奶杏金', surface: '#302b23', accent: '#e8c49a' },
+    { id: 'default', name: '默认：跟随酒馆' },
+    { id: 'rose', name: '樱雾粉' },
+    { id: 'blue', name: '月光蓝' },
+    { id: 'mint', name: '青瓷绿' },
+    { id: 'violet', name: '暮藤紫' },
+    { id: 'gold', name: '奶杏金' },
 ]);
 
 const DEFAULT_SETTINGS = Object.freeze({
@@ -163,7 +161,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     pendingInstructionIds: [],
     persistentInstructionIds: [],
     appearance: {
-        theme: 'nocturne',
+        theme: 'default',
         floatingEnabled: false,
         floatingStyle: 'theme',
         floatingOpacity: 0.94,
@@ -184,7 +182,6 @@ const DEFAULT_SETTINGS = Object.freeze({
         dualApiReliabilityV1: false,
         apiProfilesV1: false,
         chatDepthInjectionV1: false,
-        nocturneThemeV1: false,
         compactFloatingV1: false,
     },
     updateNotice: {
@@ -476,7 +473,9 @@ function normalizeSettings() {
     settings.updateNotice.lastNotifiedAt = Math.max(0, Number(settings.updateNotice.lastNotifiedAt) || 0);
     settings.updateNotice.lastSeenInstalledVersion = String(settings.updateNotice.lastSeenInstalledVersion || '');
     settings.updateNotice.lastNotifiedVersion = String(settings.updateNotice.lastNotifiedVersion || '');
-    settings.appearance.theme = STSC_THEMES.some(theme => theme.id === settings.appearance.theme) ? settings.appearance.theme : 'nocturne';
+    // Also retire the beta.4/5 palette for existing installs.
+    const resetTheme = !STSC_THEMES.some(theme => theme.id === settings.appearance.theme);
+    if (resetTheme) settings.appearance.theme = DEFAULT_SETTINGS.appearance.theme;
     settings.appearance.floatingEnabled = Boolean(settings.appearance.floatingEnabled);
     settings.appearance.floatingStyle = ['theme', 'glass', 'solid', 'minimal'].includes(settings.appearance.floatingStyle) ? settings.appearance.floatingStyle : 'theme';
     // v0.2.4 起该字段表示悬浮按钮背景透明度，不再控制悬浮面板整体。
@@ -499,18 +498,11 @@ function normalizeSettings() {
         : '';
     delete settings.appearance.floatingPosition.side;
 
-    let settingsMigrated = compactedLegacyLogs;
+    let settingsMigrated = compactedLegacyLogs || resetTheme;
     if (!settings.migrations.compactFloatingV1) {
         if (settings.appearance.floatingWidth === 420) settings.appearance.floatingWidth = 360;
         if (settings.appearance.floatingHeight === 640) settings.appearance.floatingHeight = 480;
         settings.migrations.compactFloatingV1 = true;
-        settingsMigrated = true;
-    }
-    if (!settings.migrations.nocturneThemeV1) {
-        // DEV's former automatic default adopts the new visual identity once.
-        // Existing named palettes stay intact; a later explicit host-theme choice also stays intact.
-        if (settings.appearance.theme === 'default') settings.appearance.theme = 'nocturne';
-        settings.migrations.nocturneThemeV1 = true;
         settingsMigrated = true;
     }
     if (!settings.migrations.chatDepthInjectionV1) {
@@ -4557,11 +4549,13 @@ function renderAppearanceTab() {
     const settings = getUiSettings();
     $('#stscdev_tab_appearance').html(`
         <div class="stscdev-section">
-            <div class="stscdev-section-title">外观主题 ${uiHelp('外观主题', '<p>星夜墨蓝是新的默认主题，使用墨蓝底色、灰蓝层次和银紫点缀，不依赖酒馆美化。也可选择跟随酒馆，或保留其他配色。</p><p>点击即预览，顶部保存更改后保留。已有非默认配色不变；旧默认首次升级会切到星夜墨蓝，之后手动选回跟随酒馆不会再被覆盖。</p>')}</div>
-            <div id="stscdev_theme_picker" class="stscdev-theme-picker" role="group" aria-label="插件配色">
-                ${STSC_THEMES.map(theme => `<button type="button" class="stscdev-theme-choice ${settings.appearance.theme === theme.id ? 'is-selected' : ''}" data-theme-choice="${theme.id}" aria-pressed="${settings.appearance.theme === theme.id}" style="--stscdev-swatch-surface:${theme.surface};--stscdev-swatch-accent:${theme.accent}"><span class="stscdev-theme-swatch" aria-hidden="true"><span></span></span><span>${theme.name}${theme.id === 'nocturne' ? '<small>默认</small>' : ''}</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>`).join('')}
+            <div class="stscdev-section-title">主题与颜色</div>
+            <div class="stscdev-field">
+                <label for="stscdev_theme">插件配色</label>
+                <select id="stscdev_theme" class="text_pole">
+                    ${STSC_THEMES.map(theme => `<option value="${theme.id}" ${settings.appearance.theme === theme.id ? 'selected' : ''}>${theme.name}</option>`).join('')}
+                </select>
             </div>
-            <select id="stscdev_theme" class="stscdev-hidden" aria-hidden="true" tabindex="-1">${STSC_THEMES.map(theme => `<option value="${theme.id}" ${settings.appearance.theme === theme.id ? 'selected' : ''}>${theme.name}</option>`).join('')}</select>
         </div>
         <div class="stscdev-section">
             <div class="stscdev-section-title">悬浮按钮</div>
@@ -6190,16 +6184,10 @@ function bindUiEvents() {
         markDirty();
     });
 
-    $('#stscdev_manager_overlay').on('click', '[data-theme-choice]', function () {
-        $('#stscdev_theme').val($(this).data('theme-choice')).trigger('change');
-    });
     $('#stscdev_manager_overlay').on('change', '#stscdev_theme', function () {
-        const theme = STSC_THEMES.some(item => item.id === this.value) ? this.value : 'nocturne';
-        getUiSettings().appearance.theme = theme;
+        getUiSettings().appearance.theme = STSC_THEMES.some(theme => theme.id === this.value) ? this.value : DEFAULT_SETTINGS.appearance.theme;
         markDirty();
         applyTheme(getUiSettings());
-        $('#stscdev_theme_picker [data-theme-choice]').removeClass('is-selected').attr('aria-pressed', 'false');
-        $(`#stscdev_theme_picker [data-theme-choice="${theme}"]`).addClass('is-selected').attr('aria-pressed', 'true');
         renderFloating();
     });
     $('#stscdev_manager_overlay').on('change', '#stscdev_floating_enabled', function () {
