@@ -1003,10 +1003,10 @@ test('empty floating instructions stay disabled and instruction names remain esc
     assert.equal(app.run("setInstructionActivation('empty', 'always')"), false);
 });
 
-test('version/identity are DEV v0.4.22-beta.4; release metadata and UI stay in sync', () => {
+test('version/identity are DEV v0.4.22-beta.5; release metadata and UI stay in sync', () => {
     const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
     const release = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
-    assert.equal(manifest.version, '0.4.22-beta.4');
+    assert.equal(manifest.version, '0.4.22-beta.5');
     assert.equal(release.version, manifest.version);
     assert.equal(manifest.homePage, 'https://github.com/chenxyeah/SillyTavern-Self-Check-Dev');
     const app = plugin();
@@ -2883,4 +2883,35 @@ test('theme cards preview in the draft; save and discard keep their existing sem
     app.event('change','#stscdev_theme','default');app.run('commitEditDraft({notify:false})');
     assert.equal(app.run('normalizeSettings().appearance.theme'),'default');
     assert.equal(app.requestBodies.length,0);
+});
+
+test('compact floating defaults migrate old defaults once but preserve custom dimensions', () => {
+    const app=plugin();
+    assert.equal(app.run('normalizeSettings().appearance.floatingWidth'),360);
+    assert.equal(app.run('normalizeSettings().appearance.floatingHeight'),480);
+    app.run(`const current=normalizeSettings();current.appearance.floatingWidth=420;current.appearance.floatingHeight=640;current.migrations.compactFloatingV1=false;`);
+    assert.equal(app.run('normalizeSettings().appearance.floatingWidth'),360);
+    assert.equal(app.run('normalizeSettings().appearance.floatingHeight'),480);
+    app.run(`const saved=normalizeSettings();saved.appearance.floatingWidth=570;saved.appearance.floatingHeight=730;saved.migrations.compactFloatingV1=false;`);
+    assert.equal(app.run('normalizeSettings().appearance.floatingWidth'),570);
+    assert.equal(app.run('normalizeSettings().appearance.floatingHeight'),730);
+    app.run('normalizeSettings().appearance.floatingWidth=420;normalizeSettings().appearance.floatingHeight=640');
+    assert.equal(app.run('normalizeSettings().appearance.floatingWidth'),420,'later explicit sizes are not migrated again');
+    assert.equal(app.run('normalizeSettings().appearance.floatingHeight'),640);
+});
+
+test('floating check uses collapsed answer cards with explicit missing states and escaped full details', () => {
+    const app=plugin();
+    app.run(`getLatestResult=()=>({status:'dual_partial',timestamp:1,characterName:'合成角色',answeredCount:1,expectedCount:3,
+        formatIssues:['合成缺项提示'],answers:[
+        {question:'<img src=x> 完整问题',answer:'合成答案',evidence:'',requireEvidence:true},
+        {question:'未答问题',answer:'',evidence:'',requireEvidence:false},
+        {question:'已答问题',answer:'完整答案',evidence:'依据',requireEvidence:true}]});renderFloatingCheckPage();`);
+    const html=app.html['#stscdev_floating_content'];
+    assert.equal((html.match(/<details class="stscdev-floating-answer">/g)||[]).length,3);
+    assert.match(html,/缺依据/);assert.match(html,/未回答/);assert.match(html,/已回答/);
+    assert.match(html,/展开全部/);assert.match(html,/&lt;img src=x&gt; 完整问题/);
+    assert.ok(!html.includes('<img src=x>'));
+    assert.match(html,/该题AI未作出回答/);
+    assert.match(html,/stscdev-floating-issues/);
 });

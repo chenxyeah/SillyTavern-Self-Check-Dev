@@ -11,7 +11,7 @@ import { createGenerationWatchdog } from './request-lifecycle.mjs';
 const STSC_MODULE = 'sillytavern_self_check_dev';
 const STSC_FOLDER = 'third-party/SillyTavern-Self-Check-Dev';
 const STSC_CHAT_META_KEY = 'sillytavern_self_check_dev_latest';
-const STSC_VERSION = '0.4.22-beta.4';
+const STSC_VERSION = '0.4.22-beta.5';
 const STSC_DEV_MODULE = 'sillytavern_self_check';
 const STSC_DEV_MIGRATION_BACKUP = 'sillytavern_self_check_dev_before_formal_import';
 const STSC_LOG_LIMIT = 500;
@@ -51,12 +51,12 @@ const STSC_EXTENSION_FOLDER_NAME = 'SillyTavern-Self-Check-Dev';
 const STSC_RELEASE_INFO = Object.freeze({
     version: STSC_VERSION,
     releasedAt: '2026-12-28',
-    title: '星夜墨蓝与界面精修（测试版）',
+    title: '立体工作台与紧凑悬浮窗（测试版）',
     changes: Object.freeze([
-        '新增独立默认主题星夜墨蓝：深墨蓝底、灰蓝层次与银紫点缀，无星空贴图或动态背景。',
-        '精修导航、标题、按钮与卡片，减少层层边框，使用留白和细线区分内容。',
-        '色卡点击预览，保存后保留；已有非默认配色不变，仍可切回跟随酒馆。',
-        '保留小问号精准点击、对称留白和原有功能，只更新测试版。',
+        '桌面改用图标侧栏，手机改用底部导航，重新整理操作区域而非仅更换配色。',
+        '统一高光、投影和表面层次，按钮凸起并有按压反馈，输入框采用内凹处理。',
+        '悬浮窗默认缩为360×480；旧默认尺寸迁移一次，自定义尺寸保留。',
+        '悬浮问答默认折叠，保留完整内容、缺项提示和展开全部，支持内部滚动及Esc关闭。',
     ]),
 });
 
@@ -168,8 +168,8 @@ const DEFAULT_SETTINGS = Object.freeze({
         floatingStyle: 'theme',
         floatingOpacity: 0.94,
         floatingButtonSize: 50,
-        floatingWidth: 420,
-        floatingHeight: 640,
+        floatingWidth: 360,
+        floatingHeight: 480,
         floatingPosition: {
             leftRatio: 0.82,
             topRatio: 0.68,
@@ -185,6 +185,7 @@ const DEFAULT_SETTINGS = Object.freeze({
         apiProfilesV1: false,
         chatDepthInjectionV1: false,
         nocturneThemeV1: false,
+        compactFloatingV1: false,
     },
     updateNotice: {
         enabled: true,
@@ -482,8 +483,8 @@ function normalizeSettings() {
     settings.appearance.floatingOpacity = clampNumber(settings.appearance.floatingOpacity, 0.1, 1, 0.94);
     // v0.3.4：悬浮按钮大小可在 34px 到原始 50px 之间自由调整。
     settings.appearance.floatingButtonSize = clampNumber(settings.appearance.floatingButtonSize, 34, 50, 50);
-    settings.appearance.floatingWidth = clampNumber(settings.appearance.floatingWidth, 300, 680, 420);
-    settings.appearance.floatingHeight = clampNumber(settings.appearance.floatingHeight, 300, 820, 640);
+    settings.appearance.floatingWidth = clampNumber(settings.appearance.floatingWidth, 300, 680, DEFAULT_SETTINGS.appearance.floatingWidth);
+    settings.appearance.floatingHeight = clampNumber(settings.appearance.floatingHeight, 300, 820, DEFAULT_SETTINGS.appearance.floatingHeight);
     if (!settings.appearance.floatingPosition || typeof settings.appearance.floatingPosition !== 'object') {
         settings.appearance.floatingPosition = clone(DEFAULT_SETTINGS.appearance.floatingPosition);
     }
@@ -499,6 +500,12 @@ function normalizeSettings() {
     delete settings.appearance.floatingPosition.side;
 
     let settingsMigrated = compactedLegacyLogs;
+    if (!settings.migrations.compactFloatingV1) {
+        if (settings.appearance.floatingWidth === 420) settings.appearance.floatingWidth = 360;
+        if (settings.appearance.floatingHeight === 640) settings.appearance.floatingHeight = 480;
+        settings.migrations.compactFloatingV1 = true;
+        settingsMigrated = true;
+    }
     if (!settings.migrations.nocturneThemeV1) {
         // DEV's former automatic default adopts the new visual identity once.
         // Existing named palettes stay intact; a later explicit host-theme choice also stays intact.
@@ -1410,8 +1417,8 @@ function applyFloatingAppearance(settings = getUiSettings()) {
     const style = ['theme', 'glass', 'solid', 'minimal'].includes(appearance.floatingStyle) ? appearance.floatingStyle : 'theme';
     const buttonOpacity = clampNumber(appearance.floatingOpacity, 0.1, 1, 0.94);
     const buttonSize = clampNumber(appearance.floatingButtonSize, 34, 50, 50);
-    const width = clampNumber(appearance.floatingWidth, 300, 680, 420);
-    const height = clampNumber(appearance.floatingHeight, 300, 820, 640);
+    const width = clampNumber(appearance.floatingWidth, 300, 680, DEFAULT_SETTINGS.appearance.floatingWidth);
+    const height = clampNumber(appearance.floatingHeight, 300, 820, DEFAULT_SETTINGS.appearance.floatingHeight);
     const panel = document.getElementById('stscdev_floating_panel');
     const root = document.getElementById('stscdev_floating_root');
     const button = document.getElementById('stscdev_floating_button');
@@ -1602,8 +1609,8 @@ function layoutFloatingPanel() {
     const viewport = floatingVisualViewport();
     const { compact, margin, topBoundary, bottomBoundary } = floatingPanelBoundaries(viewport);
     const appearance = getUiSettings()?.appearance || DEFAULT_SETTINGS.appearance;
-    const preferredWidth = clampNumber(appearance.floatingWidth, 300, 680, 420);
-    const preferredHeight = clampNumber(appearance.floatingHeight, 300, 820, 640);
+    const preferredWidth = clampNumber(appearance.floatingWidth, 300, 680, DEFAULT_SETTINGS.appearance.floatingWidth);
+    const preferredHeight = clampNumber(appearance.floatingHeight, 300, 820, DEFAULT_SETTINGS.appearance.floatingHeight);
     setImportantStyle(panel, 'position', 'fixed');
     setImportantStyle(panel, 'right', 'auto');
     setImportantStyle(panel, 'bottom', 'auto');
@@ -4792,7 +4799,7 @@ function renderFloatingInstructionPage() {
                     <div class="stscdev-floating-instruction-name">${escapeHtml(instruction.name)}</div>
                     <select class="text_pole stscdev-floating-instruction-mode" data-floating-instruction-mode aria-label="${escapeHtml(instruction.name)}的启用方式" ${empty ? 'disabled' : ''}>
                         <option value="off" ${mode === 'off' ? 'selected' : ''}>关闭</option>
-                        <option value="once" ${mode === 'once' ? 'selected' : ''}>临时一轮（默认）</option>
+                        <option value="once" ${mode === 'once' ? 'selected' : ''}>临时一轮</option>
                         <option value="always" ${mode === 'always' ? 'selected' : ''}>常开</option>
                     </select>
                 </div>
@@ -4826,14 +4833,17 @@ function renderFloatingCheckPage() {
         return;
     }
 
-    $('#stscdev_floating_subtitle').text(`${statusText(latest.status)}｜${new Date(latest.timestamp).toLocaleString()}`);
+    $('#stscdev_floating_subtitle').text(`${new Date(latest.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${latest.characterName || '当前聊天'}`);
     const issues = (latest.formatIssues || []).length
-        ? `<div class="stscdev-section"><div class="stscdev-section-title stscdev-status-warning">${latest.status === 'dual_partial' ? '缺项与格式提示' : '格式提示'}</div>${latest.formatIssues.map(x => `<div>• ${escapeHtml(x)}</div>`).join('')}</div>`
+        ? `<details class="stscdev-floating-issues"><summary class="stscdev-status-warning">${latest.status === 'dual_partial' ? '缺项与格式提示' : '格式提示'}（${latest.formatIssues.length}）</summary>${latest.formatIssues.map(x => `<div>${escapeHtml(x)}</div>`).join('')}</details>`
         : '';
     const answers = (latest.answers || []).length
-        ? latest.answers.map((answer, index) => renderAnswerCard(answer, index)).join('')
+        ? latest.answers.map((answer, index) => {
+            const state = !answer.answer ? '未回答' : answer.requireEvidence && !answer.evidence ? '缺依据' : '已回答';
+            return `<details class="stscdev-floating-answer"><summary><span class="stscdev-floating-q">Q${index + 1}</span><span class="stscdev-floating-question-preview">${escapeHtml(answer.question || '未命名问题')}</span><span class="stscdev-floating-answer-state ${state === '已回答' ? '' : 'is-incomplete'}">${state}</span></summary>${renderAnswerCard(answer, index)}</details>`;
+        }).join('')
         : `<div class="stscdev-test-result">${escapeHtml(latest.rawCheck || '没有可显示的自检内容。')}</div>`;
-    $('#stscdev_floating_content').html(`${issues}${answers}`);
+    $('#stscdev_floating_content').html(`<div class="stscdev-floating-result-summary"><span class="stscdev-status-pill ${statusClass(latest.status)}">${escapeHtml(statusText(latest.status))}</span><span>${latest.answeredCount || 0}/${latest.expectedCount || 0} 题</span>${latest.answers?.length > 1 ? '<button type="button" class="stscdev-floating-expand" data-floating-expand>展开全部</button>' : ''}</div>${issues}${answers}`);
 }
 
 function renderFloatingReviewPage() {
@@ -5017,8 +5027,8 @@ function performSwitchTab(tab) {
     closePresetSearch();
     const settings = getUiSettings();
     settings.ui.activeTab = tab;
-    $('.stscdev-tab').removeClass('active');
-    $(`.stscdev-tab[data-tab="${tab}"]`).addClass('active');
+    $('.stscdev-tab').removeClass('active').attr('aria-selected', 'false');
+    $(`.stscdev-tab[data-tab="${tab}"]`).addClass('active').attr('aria-selected', 'true');
     $('.stscdev-tab-panel').removeClass('active');
     $(`#stscdev_tab_${tab}`).addClass('active');
 }
@@ -5701,6 +5711,12 @@ ${questionText}
 }
 
 function bindUiEvents() {
+    $('#stscdev_floating_panel').on('click', '[data-floating-expand]', function () {
+        const cards = document.querySelectorAll('#stscdev_floating_content .stscdev-floating-answer');
+        const open = Array.from(cards).some(card => !card.open);
+        cards.forEach(card => { card.open = open; });
+        this.textContent = open ? '收起全部' : '展开全部';
+    });
     // Escape dismisses only this topmost help, not the manager beneath it.
     document.getElementById('stscdev_help_dialog')?.addEventListener('keydown', event => {
         if (event.key === 'Escape') event.stopPropagation();
@@ -5803,6 +5819,7 @@ function bindUiEvents() {
         if (event.key !== 'Escape') return;
         if (!$('#stscdev_dialog_overlay').hasClass('stscdev-hidden')) closeDialog();
         else if (!$('#stscdev_manager_overlay').hasClass('stscdev-hidden')) closeManager();
+        else if (!$('#stscdev_floating_panel').hasClass('stscdev-hidden')) toggleFloatingPanel(false);
     });
 
     $('#stscdev_manager_overlay').on('click', '.stscdev-tab', function () {
@@ -6212,14 +6229,14 @@ function bindUiEvents() {
         if (!$('#stscdev_floating_panel').hasClass('stscdev-hidden')) layoutFloatingPanel();
     });
     $('#stscdev_manager_overlay').on('input change', '#stscdev_floating_width', function () {
-        getUiSettings().appearance.floatingWidth = clampNumber(this.value, 300, 680, 420);
+        getUiSettings().appearance.floatingWidth = clampNumber(this.value, 300, 680, DEFAULT_SETTINGS.appearance.floatingWidth);
         $('#stscdev_floating_width_value').text(`${Math.round(getUiSettings().appearance.floatingWidth)}px`);
         markDirty();
         applyFloatingAppearance(getUiSettings());
         layoutFloatingPanel();
     });
     $('#stscdev_manager_overlay').on('input change', '#stscdev_floating_height', function () {
-        getUiSettings().appearance.floatingHeight = clampNumber(this.value, 300, 820, 640);
+        getUiSettings().appearance.floatingHeight = clampNumber(this.value, 300, 820, DEFAULT_SETTINGS.appearance.floatingHeight);
         $('#stscdev_floating_height_value').text(`${Math.round(getUiSettings().appearance.floatingHeight)}px`);
         markDirty();
         applyFloatingAppearance(getUiSettings());
