@@ -1003,10 +1003,10 @@ test('empty floating instructions stay disabled and instruction names remain esc
     assert.equal(app.run("setInstructionActivation('empty', 'always')"), false);
 });
 
-test('version/identity are DEV v0.4.22-beta.2; release metadata and UI stay in sync', () => {
+test('version/identity are DEV v0.4.22-beta.3; release metadata and UI stay in sync', () => {
     const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
     const release = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
-    assert.equal(manifest.version, '0.4.22-beta.2');
+    assert.equal(manifest.version, '0.4.22-beta.3');
     assert.equal(release.version, manifest.version);
     assert.equal(manifest.homePage, 'https://github.com/chenxyeah/SillyTavern-Self-Check-Dev');
     const app = plugin();
@@ -2828,4 +2828,18 @@ test('renaming a preset updates the draft without rebuilding the clicked control
     assert.equal(app.run('getEditingPreset().name'),'新的合成名称');
     assert.equal(app.run('editDirty'),true);
     assert.equal(app.run('fullRenderCount'),0);
+});
+
+test('help buttons are siblings of labels, never implicitly activated by a whole label row', () => {
+    const app=plugin();
+    app.run(`editDraft.presets=[createPreset('合成预设')];editDraft.ui.editingGeneralPresetId=editDraft.presets[0].id;
+        editDraft.references=[createReference('合成资料')];
+        editDraft.temporaryInstructions=[createTemporaryInstruction()];
+        renderPresetsTab();renderReferencesTab();renderTemporaryTab();renderSettingsTab();renderAppearanceTab();renderReferencePlansDialog();`);
+    const markup=Object.values(app.html).join('\n');
+    const labels=[...markup.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/g)];
+    assert.ok(labels.length>20);
+    assert.ok(labels.every(match=>!match[1].includes('data-ui-help')), 'labels must not own a help button');
+    assert.match(markup,/stscdev-help-label-row/);
+    assert.match(markup,/id="stscdev_update_notices_enabled"/);
 });

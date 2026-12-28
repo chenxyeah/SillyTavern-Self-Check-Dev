@@ -2154,7 +2154,8 @@ body.stscdev-modal-open {
   gap: 10px;
 }
 
-.stscdev-range-field > label span {
+.stscdev-range-field > label span,
+.stscdev-range-field > .stscdev-help-label-row > label span {
   color: var(--stscdev-accent);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -2719,6 +2720,14 @@ body.stscdev-modal-open {
 #stscdev_dialog_overlay .stscdev-dialog-body { padding: 18px 20px; }
 #stscdev_dialog_overlay .stscdev-dialog-title { font-size: 16px; }
 .stscdev-inline-help { display: inline-flex; vertical-align: middle; flex: 0 0 auto; margin-left: 1px; }
+.stscdev-help-label-row { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; min-width: 0; }
+.stscdev-help-label-row > label { flex: 0 1 auto; min-width: 0; margin: 0; }
+#stscdev_manager_overlay .stscdev-field > .stscdev-help-label-row { font-size: 13px; color: var(--stscdev-muted-text); }
+#stscdev_manager_overlay .stscdev-field > .stscdev-help-label-row > label { font-size: inherit; line-height: 1.4; }
+#stscdev_manager_overlay .stscdev-dual-api-section > .stscdev-help-label-row { margin-top: 18px !important; }
+#stscdev_manager_overlay .stscdev-dual-branch-card .stscdev-help-label-row > .checkbox_label { display: inline-flex; align-items: center; gap: 8px; }
+.stscdev-range-field > .stscdev-help-label-row { flex-wrap: nowrap; }
+.stscdev-range-field > .stscdev-help-label-row > label { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 10px; }
 #stscdev_manager_overlay button.stscdev-help-button,
 #stscdev_dialog_overlay button.stscdev-help-button,
 #stscdev_floating_panel button.stscdev-help-button {
